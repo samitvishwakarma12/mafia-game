@@ -1,7 +1,9 @@
 import { useState } from "react";
 import "./Settings.css";
-import { ROLES } from "../game/roles";
+import { roleRegistry } from "../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../game/roleAssets";
+
+const ROLES = roleRegistry.toDictionary();
 
 const ROLE_CATEGORIES = [
   {

@@ -1,4 +1,4 @@
-import { getRole } from "../../game/roles";
+import { roleRegistry } from "../../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../../game/roleAssets";
 
 export default function GameOver({ winner, players, onBack }) {
@@ -30,7 +30,7 @@ export default function GameOver({ winner, players, onBack }) {
 
       <div className="final-players">
         {players.map(player => {
-          const role = getRole(player.roleId);
+          const role = roleRegistry.get(player.roleId);
           const icon = ROLE_ASSETS[player.roleId]?.symbol;
 
           return (

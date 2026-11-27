@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./RoleReveal.css";
 
-import { getRole } from "../game/roles";
+import { roleRegistry } from "../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../game/roleAssets";
 
 function RoleReveal({ players, onComplete, onBack }) {
@@ -9,11 +9,11 @@ function RoleReveal({ players, onComplete, onBack }) {
   const [revealed, setRevealed] = useState(false);
 
   const currentPlayer = players[currentIndex];
-  const currentRole = getRole(currentPlayer.roleId);
+  const currentRole = roleRegistry.get(currentPlayer.roleId);
 
   const mafiaTeammates = players.filter(
     (player) =>
-      getRole(player.roleId)?.team === "mafia" &&
+      roleRegistry.get(player.roleId)?.team === "mafia" &&
       player.id !== currentPlayer.id
   );
 
@@ -139,7 +139,7 @@ function RoleReveal({ players, onComplete, onBack }) {
                 {mafiaTeammates.length > 0 ? (
                   <p>
                     {mafiaTeammates
-                      .map((p) => `${p.name} (${getRole(p.roleId)?.name})`)
+                      .map((p) => `${p.name} (${roleRegistry.get(p.roleId)?.name})`)
                       .join(", ")}
                   </p>
                 ) : (

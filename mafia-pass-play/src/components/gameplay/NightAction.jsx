@@ -1,6 +1,6 @@
-import ErrorMessage from "./ErrorMessage";
+import ErrorMessage from "../common/ErrorMessage";
 import { ROLE_ASSETS } from "../../game/roleAssets";
-import { getRole } from "../../game/roles";
+import { roleRegistry } from "../../game/registry/RoleRegistry";
 
 export default function NightAction({
   player,
@@ -49,7 +49,7 @@ export default function NightAction({
   const partner = player.partnerId ? players.find(p => p.id === player.partnerId) : null;
   const isDeadTarget = role.targetRule === "dead";
   const selectedDeadPlayer = isDeadTarget && selectedTarget ? players.find(p => p.id === selectedTarget) : null;
-  const selectedDeadRole = selectedDeadPlayer ? getRole(selectedDeadPlayer.roleId) : null;
+  const selectedDeadRole = selectedDeadPlayer ? roleRegistry.get(selectedDeadPlayer.roleId) : null;
   const deadHasActiveAbility = selectedDeadRole?.action !== null;
   const alivePlayers = players.filter(p => p.alive);
 
@@ -132,9 +132,9 @@ export default function NightAction({
           <p>
             {players
               .filter(
-                p => getRole(p.roleId)?.team === "mafia" && p.id !== player.id && p.alive
+                p => roleRegistry.get(p.roleId)?.team === "mafia" && p.id !== player.id && p.alive
               )
-              .map(p => `${p.name} (${getRole(p.roleId)?.name})`)
+              .map(p => `${p.name} (${roleRegistry.get(p.roleId)?.name})`)
               .join(", ") || "You are currently the only alive Mafia member."}
           </p>
 

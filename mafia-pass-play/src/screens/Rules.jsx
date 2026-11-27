@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./Rules.css";
-import { ROLES } from "../game/roles";
+import { roleRegistry } from "../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../game/roleAssets";
 
 const rules = [
@@ -80,7 +80,7 @@ function Rules({ onContinue, onBack }) {
             className={activeTab === "roles" ? "rules-tab active" : "rules-tab"}
             onClick={() => setActiveTab("roles")}
           >
-            🎭 Roles Codex ({Object.keys(ROLES).length})
+            🎭 Roles Codex ({roleRegistry.getAll().length})
           </button>
         </div>
 
@@ -103,7 +103,7 @@ function Rules({ onContinue, onBack }) {
         ) : (
           <div className="roles-codex">
             {CATEGORIES.map(cat => {
-              const categoryRoles = Object.values(ROLES).filter(r => r.category === cat.id);
+              const categoryRoles = roleRegistry.getAll().filter(r => r.category === cat.id);
               return (
                 <div key={cat.id} className="codex-category">
                   <h2>{cat.title}</h2>

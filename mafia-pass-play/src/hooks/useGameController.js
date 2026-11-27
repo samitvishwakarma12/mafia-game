@@ -1,14 +1,19 @@
+/**
+ * @file useGameController.js
+ * @description React Controller hook connecting the OOP GameEngine to UI state and player turns.
+ */
+
 import { useEffect, useState } from "react";
-import { getRole } from "../../game/roles";
+import { roleRegistry } from "../game/registry/RoleRegistry";
+import { gameEngine } from "../game/engine/GameEngine";
 
-import {
-  getAlivePlayers,
-  getEligibleTargets,
-  resolveNight,
-  resolveVoting,
-  getWinner
-} from "../../game/gameLogic";
-
+/**
+ * Controller hook managing the full round lifecycle:
+ * Night Handoff -> Night Action -> Private Result -> Night Summary ->
+ * Discussion -> Vote Handoff -> Secret Ballot -> Vote Summary -> Game Over.
+ *
+ * @param {Object[]} initialPlayers - Roster of initialized Player objects
+ */
 export function useGameController(initialPlayers) {
   const [phase, setPhase] = useState("action-handoff");
   const [players, setPlayers] = useState(initialPlayers ?? []);
@@ -48,7 +53,7 @@ export function useGameController(initialPlayers) {
   const [error, setError] = useState("");
 
   // Derived game data
-  const alivePlayers = getAlivePlayers(players);
+  const alivePlayers = gameEngine.getAlivePlayers(players);
 
   const safeTurnIndex = Math.min(
     turnIndex,
@@ -58,7 +63,7 @@ export function useGameController(initialPlayers) {
   const currentActionPlayer = alivePlayers[safeTurnIndex];
 
   const currentRole = currentActionPlayer
-    ? getRole(currentActionPlayer.roleId)
+    ? roleRegistry.get(currentActionPlayer.roleId)
     : null;
 
   const safeVoteIndex = Math.min(
@@ -70,7 +75,7 @@ export function useGameController(initialPlayers) {
   const currentPrivateResult = privateResults[privateIndex];
 
   const eligibleTargets = currentActionPlayer
-    ? getEligibleTargets(currentActionPlayer, players)
+    ? gameEngine.getEligibleTargets(currentActionPlayer, players)
     : [];
 
   // Discussion timer
@@ -90,7 +95,7 @@ export function useGameController(initialPlayers) {
 
   // Check whether either team has won
   const checkWinner = (updatedPlayers) => {
-    const result = getWinner(updatedPlayers);
+    const result = gameEngine.getWinner(updatedPlayers);
 
     if (result) {
       setWinner(result);
@@ -126,7 +131,7 @@ export function useGameController(initialPlayers) {
       }
     }
 
-    const result = resolveNight(players, finalActions);
+    const result = gameEngine.resolveNight(players, finalActions);
 
     setPlayers(result.players);
     setNightResult(result);
@@ -209,7 +214,7 @@ export function useGameController(initialPlayers) {
       if (action.type === "investigate" && action.targetId) {
         const target = players.find(p => p.id === action.targetId);
         if (target) {
-          const targetRole = getRole(target.roleId);
+          const targetRole = roleRegistry.get(target.roleId);
           immediateResult = {
             playerId: currentActionPlayer.id,
             title: "🔍 POLICE INVESTIGATION",
@@ -223,7 +228,7 @@ export function useGameController(initialPlayers) {
       } else if (action.type === "spyInvestigate" && action.targetId) {
         const target = players.find(p => p.id === action.targetId);
         if (target) {
-          const targetRole = getRole(target.roleId);
+          const targetRole = roleRegistry.get(target.roleId);
           immediateResult = {
             playerId: currentActionPlayer.id,
             title: "🕶️ SPY INFILTRATION REPORT",
@@ -235,7 +240,7 @@ export function useGameController(initialPlayers) {
       } else if (action.type === "psychicPower" && action.targetId && psychicSubType === "burn") {
         const target = players.find(p => p.id === action.targetId);
         if (target) {
-          const targetRole = getRole(target.roleId);
+          const targetRole = roleRegistry.get(target.roleId);
           immediateResult = {
             playerId: currentActionPlayer.id,
             title: "🔮 PSYCHIC SOUL BURN",
@@ -304,12 +309,12 @@ export function useGameController(initialPlayers) {
 
   // Resolve all submitted votes
   const finishVoting = (submittedVotes) => {
-    const result = resolveVoting(players, submittedVotes);
+    const result = gameEngine.resolveVoting(players, submittedVotes);
 
     setPlayers(result.players);
     setVoteResult(result);
 
-    const gameWinner = getWinner(result.players);
+    const gameWinner = gameEngine.getWinner(result.players);
 
     if (gameWinner) {
       setWinner(gameWinner);

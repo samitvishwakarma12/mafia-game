@@ -1,13 +1,13 @@
 
 import { useState } from "react";
 
-import Home from "./components/Home";
-import Settings from "./components/Settings";
-import Rules from "./components/Rules";
-import RoleReveal from "./components/RoleReveal";
-import Game from "./components/Game";
+import Home from "./screens/Home";
+import Settings from "./screens/Settings";
+import Rules from "./screens/Rules";
+import RoleReveal from "./screens/RoleReveal";
+import Game from "./screens/Game";
 
-import { createPlayers } from "./game/roleAssignment";
+import { roleDistributionService } from "./game/services/RoleDistributionService";
 
 import "./App.css";
 
@@ -34,7 +34,7 @@ function App() {
           )
         : gameSettings.playerNames;
 
-    const assignedPlayers = createPlayers(
+    const assignedPlayers = roleDistributionService.createPlayers(
       names,
       gameSettings.assignment,
       gameSettings.roles

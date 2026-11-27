@@ -1,6 +1,6 @@
 import { useState } from "react";
-import ErrorMessage from "./ErrorMessage";
-import { getRole } from "../../game/roles";
+import ErrorMessage from "../common/ErrorMessage";
+import { roleRegistry } from "../../game/registry/RoleRegistry";
 
 export default function Voting({
   alivePlayers,
@@ -15,7 +15,7 @@ export default function Voting({
   const [hackerTarget, setHackerTarget] = useState(dayHackedTargetId || "");
   if (!voter) return null;
 
-  const role = getRole(voter.roleId);
+  const role = roleRegistry.get(voter.roleId);
   const isHacker = voter.roleId === "hacker";
 
   const handleHackerSelect = (targetId) => {

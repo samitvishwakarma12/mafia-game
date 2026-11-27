@@ -1,16 +1,16 @@
 import "./Game.css";
-import { useGameController } from "./hooks/useGameController";
+import { useGameController } from "../hooks/useGameController";
 
-import GameHeader from "./components/GameHeader";
-import ActionHandoff from "./components/ActionHandoff";
-import NightAction from "./components/NightAction";
-import PrivateResult from "./components/PrivateResult";
-import NightSummary from "./components/NightSummary";
-import Discussion from "./components/Discussion";
-import VoteHandoff from "./components/VoteHandoff";
-import Voting from "./components/Voting";
-import VoteSummary from "./components/VoteSummary";
-import GameOver from "./components/GameOver";
+import GameHeader from "../components/common/GameHeader";
+import ActionHandoff from "../components/gameplay/ActionHandoff";
+import NightAction from "../components/gameplay/NightAction";
+import PrivateResult from "../components/gameplay/PrivateResult";
+import NightSummary from "../components/gameplay/NightSummary";
+import Discussion from "../components/gameplay/Discussion";
+import VoteHandoff from "../components/gameplay/VoteHandoff";
+import Voting from "../components/gameplay/Voting";
+import VoteSummary from "../components/gameplay/VoteSummary";
+import GameOver from "../components/gameplay/GameOver";
 
 function Game({ settings, initialPlayers, onBack }) {
   const game = useGameController(initialPlayers);
