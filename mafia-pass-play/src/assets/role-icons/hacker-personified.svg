@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Hacker">
+  <title>Hacker (personified)</title>
+  <defs><clipPath id="hackp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#E0EFF0"/>
+  <g clip-path="url(#hackp-clip)">
+    <!-- dark cyber hoodie -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#141E28"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- hood -->
+    <path d="M86 96 C86 48 104 38 128 38 C152 38 170 48 170 96 C170 134 154 140 128 140 C102 140 86 134 86 96 Z" fill="#202F3E"/>
+    <!-- shadowed face -->
+    <ellipse cx="128" cy="96" rx="26" ry="24" fill="#0C131A" opacity="0.9"/>
+    <!-- neon green matrix visor/reflection -->
+    <rect x="108" y="90" width="40" height="10" rx="3" fill="#00E676" opacity="0.9"/>
+  </g>
+</svg>

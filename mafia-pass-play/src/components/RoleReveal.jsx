@@ -2,18 +2,7 @@ import { useState } from "react";
 import "./RoleReveal.css";
 
 import { getRole } from "../game/roles";
-
-import doctorPersonified from "../assets/role-icons/doctor-personified.svg";
-import mafiaPersonified from "../assets/role-icons/mafia-personified.svg";
-import policePersonified from "../assets/role-icons/police-personified.svg";
-import villagerPersonified from "../assets/role-icons/villager-personified.svg";
-
-const ROLE_PORTRAITS = {
-  mafia: mafiaPersonified,
-  doctor: doctorPersonified,
-  police: policePersonified,
-  villager: villagerPersonified
-};
+import { ROLE_ASSETS } from "../game/roleAssets";
 
 function RoleReveal({ players, onComplete, onBack }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,9 +13,13 @@ function RoleReveal({ players, onComplete, onBack }) {
 
   const mafiaTeammates = players.filter(
     (player) =>
-      player.roleId === "mafia" &&
+      getRole(player.roleId)?.team === "mafia" &&
       player.id !== currentPlayer.id
   );
+
+  const partner = currentPlayer.partnerId
+    ? players.find(p => p.id === currentPlayer.partnerId)
+    : null;
 
   const handleNext = () => {
     if (currentIndex === players.length - 1) {
@@ -51,7 +44,7 @@ function RoleReveal({ players, onComplete, onBack }) {
     );
   }
 
-  const portraitSrc = ROLE_PORTRAITS[currentPlayer.roleId];
+  const portraitSrc = ROLE_ASSETS[currentPlayer.roleId]?.personified;
 
   return (
     <main className="reveal-page">
@@ -97,7 +90,7 @@ function RoleReveal({ players, onComplete, onBack }) {
         ) : (
           <section className="reveal-role-card">
             <span className="reveal-eyebrow">
-              YOUR ROLE
+              YOUR ROLE · {currentRole.category?.toUpperCase()}
             </span>
 
             <div className={`reveal-role-icon ${currentRole.team}`}>
@@ -113,7 +106,7 @@ function RoleReveal({ players, onComplete, onBack }) {
             </div>
 
             <span className={`reveal-team ${currentRole.team}`}>
-              {currentRole.team === "mafia" ? "MAFIA" : "TOWN"}
+              {currentRole.team === "mafia" ? "MAFIA SYNDICATE" : "TOWN ALLIANCE"}
             </span>
 
             <h1>{currentRole.name}</h1>
@@ -130,18 +123,27 @@ function RoleReveal({ players, onComplete, onBack }) {
               </div>
             )}
 
-            {currentPlayer.roleId === "mafia" && (
+            {currentRole.id === "best_friends" && partner && (
               <div className="reveal-teammates">
-                <span>YOUR TEAM</span>
+                <span>YOUR BEST FRIEND</span>
+                <p>
+                  <strong>{partner.name}</strong> is your bonded partner. If one of you is targeted for death, the other dies instead!
+                </p>
+              </div>
+            )}
+
+            {currentRole.team === "mafia" && (
+              <div className="reveal-teammates">
+                <span>YOUR MAFIA TEAMMATES</span>
 
                 {mafiaTeammates.length > 0 ? (
                   <p>
                     {mafiaTeammates
-                      .map((player) => player.name)
+                      .map((p) => `${p.name} (${getRole(p.roleId)?.name})`)
                       .join(", ")}
                   </p>
                 ) : (
-                  <p>You are the only Mafia member.</p>
+                  <p>You are the only member of the Mafia syndicate.</p>
                 )}
               </div>
             )}

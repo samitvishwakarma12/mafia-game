@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Spy">
+  <title>Spy (personified)</title>
+  <defs><clipPath id="spyp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#EFE8EC"/>
+  <g clip-path="url(#spyp-clip)">
+    <!-- sleek tuxedo -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#1C1820"/>
+    <path d="M110 150 L146 150 L128 194 Z" fill="#fff"/>
+    <!-- black bow tie -->
+    <polygon points="120,154 128,158 120,162" fill="#1C1820"/>
+    <polygon points="136,154 128,158 136,162" fill="#1C1820"/>
+    <circle cx="128" cy="158" r="2" fill="#fff"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- sleek black hair -->
+    <path d="M96 90 C96 60 112 50 128 50 C144 50 160 60 160 90 Q128 76 96 90 Z" fill="#1C1820"/>
+    <!-- dark sunglasses -->
+    <rect x="100" y="88" width="24" height="14" rx="3" fill="#1C1820"/>
+    <rect x="132" y="88" width="24" height="14" rx="3" fill="#1C1820"/>
+    <line x1="124" y1="92" x2="132" y2="92" stroke="#1C1820" stroke-width="3"/>
+  </g>
+</svg>

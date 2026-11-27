@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nurse Heart and Syringe">
+  <title>Nurse (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#E8F6F3"/>
+  <!-- medical heart -->
+  <path d="M82 106 C66 82 90 56 112 78 L128 94 L144 78 C166 56 190 82 174 106 L128 156 Z" fill="#38A99B"/>
+  <!-- medical cross inside heart -->
+  <rect x="122" y="96" width="12" height="34" rx="3" fill="#fff"/>
+  <rect x="111" y="107" width="34" height="12" rx="3" fill="#fff"/>
+</svg>

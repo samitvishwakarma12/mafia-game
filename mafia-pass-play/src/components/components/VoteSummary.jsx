@@ -3,6 +3,10 @@ export default function VoteSummary({
   aliveCount,
   onNextRound
 }) {
+  const eliminated = voteResult?.eliminated;
+  const immunity = voteResult?.specialImmunity;
+  const tieBreakerUsed = voteResult?.tieBreakerUsed;
+
   return (
     <section className="game-layout daytime-layout">
       <span className="game-eyebrow daytime-eyebrow">
@@ -13,21 +17,29 @@ export default function VoteSummary({
         The votes have been tallied.
       </h1>
 
-      {voteResult?.eliminated ? (
+      {eliminated ? (
         <div className="elimination-list">
           <div className="elimination-item daytime-elimination">
-            <h2>🔨 {voteResult.eliminated.name}</h2>
-
+            <h2>🔨 {eliminated.name}</h2>
             <p>
               Has been voted out and lynched by majority town decision.
             </p>
-
-            <strong>{aliveCount}</strong>
+            {tieBreakerUsed && (
+              <div className="elder-break-banner">
+                📜 <strong>Elder's Decree:</strong> The vote was tied, but the Elder's vote broke the deadlock!
+              </div>
+            )}
+            <strong>{aliveCount} Players remaining</strong>
           </div>
+        </div>
+      ) : immunity ? (
+        <div className="no-elimination daytime-box immunity-box">
+          <p>{immunity.message}</p>
+          <strong>No one was eliminated today!</strong>
         </div>
       ) : (
         <div className="no-elimination daytime-box">
-          ⚖️ The vote ended in a tie. No one was lynched today!
+          ⚖️ The vote ended in a tie with no Elder tie-breaker. No one was lynched today!
         </div>
       )}
 

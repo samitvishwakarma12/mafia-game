@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Best Friends">
+  <title>Best Friends (personified)</title>
+  <defs><clipPath id="bf-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#FCE9ED"/>
+  <g clip-path="url(#bf-clip)">
+    <!-- Friend Left -->
+    <path d="M20 270 C20 200 55 160 95 160 C125 160 140 185 145 270 Z" fill="#67809F"/>
+    <circle cx="95" cy="110" r="26" fill="#E3B98F"/>
+    <path d="M72 104 C72 80 84 72 95 72 C108 72 118 80 118 104 Z" fill="#8C5338"/>
+    <!-- Friend Right -->
+    <path d="M115 270 C120 185 135 160 165 160 C205 160 240 200 240 270 Z" fill="#D35F73"/>
+    <circle cx="165" cy="110" r="26" fill="#F1C7A5"/>
+    <path d="M142 104 C142 76 156 68 165 68 C176 68 188 76 188 104 Z" fill="#D6A354"/>
+    <!-- Little shared heart -->
+    <path d="M128 136 C124 130 120 130 118 134 C116 138 120 144 128 150 C136 144 140 138 138 134 C136 130 132 130 128 136 Z" fill="#E2657A"/>
+  </g>
+</svg>

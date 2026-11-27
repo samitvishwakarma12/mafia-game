@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Scales of Justice">
+  <title>Judge (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#EDEBF4"/>
+  <!-- Scales center pillar -->
+  <line x1="128" y1="52" x2="128" y2="198" stroke="#4A3B66" stroke-width="8" stroke-linecap="round"/>
+  <rect x="98" y="194" width="60" height="14" rx="4" fill="#4A3B66"/>
+  <circle cx="128" cy="52" r="10" fill="#D3A237"/>
+  <!-- Beam -->
+  <line x1="68" y1="84" x2="188" y2="84" stroke="#D3A237" stroke-width="6" stroke-linecap="round"/>
+  <!-- Left Pan -->
+  <line x1="68" y1="84" x2="52" y2="136" stroke="#8A7A9E" stroke-width="2"/>
+  <line x1="68" y1="84" x2="84" y2="136" stroke="#8A7A9E" stroke-width="2"/>
+  <path d="M48 136 Q68 154 88 136 Z" fill="#D3A237"/>
+  <!-- Right Pan -->
+  <line x1="188" y1="84" x2="172" y2="136" stroke="#8A7A9E" stroke-width="2"/>
+  <line x1="188" y1="84" x2="204" y2="136" stroke="#8A7A9E" stroke-width="2"/>
+  <path d="M168 136 Q188 154 208 136 Z" fill="#D3A237"/>
+</svg>

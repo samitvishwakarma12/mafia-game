@@ -1,21 +1,6 @@
 import ErrorMessage from "./ErrorMessage";
-
-import doctorPersonified from "../../assets/role-icons/doctor-personified.svg";
-import mafiaPersonified from "../../assets/role-icons/mafia-personified.svg";
-import policePersonified from "../../assets/role-icons/police-personified.svg";
-import villagerPersonified from "../../assets/role-icons/villager-personified.svg";
-
-import doctorSymbol from "../../assets/role-icons/doctor-symbol.svg";
-import mafiaSymbol from "../../assets/role-icons/mafia-symbol.svg";
-import policeSymbol from "../../assets/role-icons/police-symbol.svg";
-import villagerSymbol from "../../assets/role-icons/villager-symbol.svg";
-
-const ROLE_ASSETS = {
-  mafia: { personified: mafiaPersonified, symbol: mafiaSymbol },
-  doctor: { personified: doctorPersonified, symbol: doctorSymbol },
-  police: { personified: policePersonified, symbol: policeSymbol },
-  villager: { personified: villagerPersonified, symbol: villagerSymbol }
-};
+import { ROLE_ASSETS } from "../../game/roleAssets";
+import { getRole } from "../../game/roles";
 
 export default function NightAction({
   player,
@@ -26,6 +11,12 @@ export default function NightAction({
   setSelectedTarget,
   actionAbstained,
   setActionAbstained,
+  psychicSubType,
+  setPsychicSubType,
+  necroSubTargetId,
+  setNecroSubTargetId,
+  knownSpyIntel,
+  detectiveReport,
   error,
   onSubmit
 }) {
@@ -33,8 +24,16 @@ export default function NightAction({
 
   const abstainLabels = {
     mafiaVote: "Don't Kill Anyone",
-    protect: "Don't heal anyone",
-    investigate: "Don't investigate anyone"
+    protect: "Don't heal anyone tonight",
+    nurseProtect: "Don't assist anyone tonight",
+    perjury: "Don't issue a perjury decree",
+    investigate: "Don't investigate anyone",
+    vigilanteKill: "Don't shoot anyone tonight (Save shot)",
+    track: "Don't stake out anyone",
+    spyInvestigate: "Don't infiltrate anyone",
+    hack: "Don't hack anyone tonight",
+    necromance: "Don't channel anyone tonight",
+    psychicPower: "Don't commune with spirits (Save power)"
   };
 
   const canAbstain = Boolean(
@@ -47,6 +46,12 @@ export default function NightAction({
   };
 
   const assets = ROLE_ASSETS[role.id] || {};
+  const partner = player.partnerId ? players.find(p => p.id === player.partnerId) : null;
+  const isDeadTarget = role.targetRule === "dead";
+  const selectedDeadPlayer = isDeadTarget && selectedTarget ? players.find(p => p.id === selectedTarget) : null;
+  const selectedDeadRole = selectedDeadPlayer ? getRole(selectedDeadPlayer.roleId) : null;
+  const deadHasActiveAbility = selectedDeadRole?.action !== null;
+  const alivePlayers = players.filter(p => p.alive);
 
   return (
     <section className="action-card">
@@ -66,49 +71,169 @@ export default function NightAction({
             role.icon ?? "❓"
           )}
         </div>
-        <span>{role.team.toUpperCase()} ALLIANCE</span>
+        <span>{role.team.toUpperCase()} ALLIANCE · {role.category?.toUpperCase()}</span>
         <h1>{role.name}</h1>
         <p>{role.description}</p>
       </div>
 
-      {role.team === "mafia" && (
-        <div className="teammates">
-          <strong>👥 Your Mafia Team:</strong>
+      {/* Best Friends Connection */}
+      {role.id === "best_friends" && (
+        <div className="teammates info-box">
+          <strong>🤝 Your Best Friend:</strong>
           <p>
-            {players
-              .filter(
-                p => p.roleId === "mafia" && p.id !== player.id && p.alive
-              )
-              .map(p => p.name)
-              .join(", ") || "You are the only mafia member."}
+            {partner
+              ? `${partner.name} (${partner.alive ? "🟢 Alive" : "🔴 Deceased"})`
+              : "No partner assigned."}
+          </p>
+          <small>If one of you is targeted for death, the other sacrifices themselves and dies instead!</small>
+        </div>
+      )}
+
+      {/* Soldier Armor Status */}
+      {role.id === "soldier" && (
+        <div className="teammates info-box">
+          <strong>🛡️ Body Armor Status:</strong>
+          <p>
+            {player.shieldUsed
+              ? "❌ Broken (Used in earlier attack)"
+              : "🟢 Active (Will absorb your next lethal attack)"}
           </p>
         </div>
       )}
 
-      {role.action && (
+      {/* Politician Immunity Note */}
+      {role.id === "politician" && (
+        <div className="teammates info-box">
+          <strong>🏛️ State Immunity:</strong>
+          <p>Town votes cannot eliminate you. If the town tries to lynch you, you will safely survive.</p>
+        </div>
+      )}
+
+      {/* Elder Tie Breaker Note */}
+      {role.id === "elder" && (
+        <div className="teammates info-box">
+          <strong>📜 Elder Authority:</strong>
+          <p>In the event of a tie during town voting, whoever you voted for will be lynched.</p>
+        </div>
+      )}
+
+      {/* Detective Stakeout Report */}
+      {role.id === "detective" && detectiveReport && (
+        <div className="teammates intel-box">
+          <strong>🕵️ Last Night's Stakeout Report:</strong>
+          <p>{detectiveReport}</p>
+        </div>
+      )}
+
+      {/* Mafia Teammates & Spy Intel */}
+      {role.team === "mafia" && (
+        <div className="teammates">
+          <strong>👥 Mafia Syndicate Members:</strong>
+          <p>
+            {players
+              .filter(
+                p => getRole(p.roleId)?.team === "mafia" && p.id !== player.id && p.alive
+              )
+              .map(p => `${p.name} (${getRole(p.roleId)?.name})`)
+              .join(", ") || "You are currently the only alive Mafia member."}
+          </p>
+
+          {knownSpyIntel && knownSpyIntel.length > 0 && (
+            <div className="spy-intel-summary">
+              <strong>🕶️ Discovered Intel (Spy):</strong>
+              <ul>
+                {knownSpyIntel.map((intel, idx) => (
+                  <li key={idx}>
+                    {intel.targetName}: <strong>{intel.roleName}</strong> ({intel.team})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Hacked notification */}
+      {player.hacked && (
+        <div className="hacked-warning">
+          ⚠️ <strong>SYSTEM HACKED:</strong> Your abilities are disabled tonight due to a cyber-attack.
+        </div>
+      )}
+
+      {/* Role Action Section */}
+      {!player.hacked && role.action && (
         <>
           <h3>🎯 {role.action.label}</h3>
           <p>{role.action.description}</p>
 
-          <div className="target-list">
-            {eligibleTargets.map(target => (
+          {/* Psychic Special Mode Selector */}
+          {role.id === "psychic" && (
+            <div className="action-mode-selector">
               <button
-                key={target.id}
-                className={
-                  selectedTarget === target.id
-                    ? "target-option selected"
-                    : "target-option"
-                }
-                onClick={() => {
-                  setSelectedTarget(target.id);
-                  setActionAbstained(false);
-                }}
+                type="button"
+                className={psychicSubType === "revive" ? "mode-btn active" : "mode-btn"}
+                onClick={() => setPsychicSubType("revive")}
               >
-                👤 {target.name}
-                {target.id === player.id ? " (Self)" : ""}
+                ✨ Revive Soul to Life
               </button>
-            ))}
+              <button
+                type="button"
+                className={psychicSubType === "burn" ? "mode-btn active" : "mode-btn"}
+                onClick={() => setPsychicSubType("burn")}
+              >
+                🔥 Burn Soul (Reveal Role)
+              </button>
+            </div>
+          )}
+
+          {/* Target List */}
+          <div className="target-list">
+            {eligibleTargets.length === 0 ? (
+              <div className="no-targets">
+                {isDeadTarget ? "No deceased players to target right now." : "No eligible targets available."}
+              </div>
+            ) : (
+              eligibleTargets.map(target => (
+                <button
+                  key={target.id}
+                  className={
+                    selectedTarget === target.id
+                      ? "target-option selected"
+                      : "target-option"
+                  }
+                  onClick={() => {
+                    setSelectedTarget(target.id);
+                    setActionAbstained(false);
+                  }}
+                >
+                  <span>{isDeadTarget ? "💀" : "👤"} {target.name}</span>
+                  {target.id === player.id ? " (Self)" : ""}
+                </button>
+              ))
+            )}
           </div>
+
+          {/* Necromancer secondary target selection if dead player has active ability */}
+          {role.id === "necromancer" && selectedTarget && deadHasActiveAbility && (
+            <div className="necro-sub-target">
+              <h4>Channel {selectedDeadPlayer?.name}'s {selectedDeadRole?.name} power on:</h4>
+              <div className="target-list">
+                {alivePlayers.map(target => (
+                  <button
+                    key={target.id}
+                    className={
+                      necroSubTargetId === target.id
+                        ? "target-option selected"
+                        : "target-option"
+                    }
+                    onClick={() => setNecroSubTargetId(target.id)}
+                  >
+                    👤 {target.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {canAbstain && (
             <button
@@ -119,22 +244,23 @@ export default function NightAction({
               }
               onClick={selectAbstain}
             >
-              {abstainLabels[role.action.type]}
+              💤 {abstainLabels[role.action.type]}
             </button>
           )}
         </>
       )}
 
-      {!role.action && (
+      {/* Passive Role Note */}
+      {!player.hacked && !role.action && (
         <div className="no-elimination">
-          🌟 You have no midnight duties. Rest peacefully until morning.
+          🌟 You have no midnight duties. Rest peacefully until dawn.
         </div>
       )}
 
       <ErrorMessage error={error} />
 
       <button className="game-primary" onClick={onSubmit}>
-        Confirm & Hide Role 🙈
+        Confirm & Hide Screen 🙈
       </button>
     </section>
   );

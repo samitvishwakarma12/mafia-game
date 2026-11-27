@@ -49,6 +49,12 @@ function Game({ settings, initialPlayers, onBack }) {
           setSelectedTarget={game.setSelectedTarget}
           actionAbstained={game.actionAbstained}
           setActionAbstained={game.setActionAbstained}
+          psychicSubType={game.psychicSubType}
+          setPsychicSubType={game.setPsychicSubType}
+          necroSubTargetId={game.necroSubTargetId}
+          setNecroSubTargetId={game.setNecroSubTargetId}
+          knownSpyIntel={game.knownSpyIntel}
+          detectiveReport={game.detectiveReports?.[game.currentActionPlayer?.id]}
           error={game.error}
           onSubmit={game.submitAction}
         />
@@ -104,6 +110,8 @@ function Game({ settings, initialPlayers, onBack }) {
           voter={game.currentVoter}
           selectedTarget={game.selectedTarget}
           setSelectedTarget={game.setSelectedTarget}
+          onDayHack={game.hackPlayerInDaytime}
+          dayHackedTargetId={game.dayHackedTargetId}
           error={game.error}
           onSubmit={game.submitVote}
         />

@@ -1,17 +1,54 @@
 import { useState } from "react";
 import "./Settings.css";
+import { ROLES } from "../game/roles";
+import { ROLE_ASSETS } from "../game/roleAssets";
 
-import mafiaSymbol from "../assets/role-icons/mafia-symbol.svg";
-import doctorSymbol from "../assets/role-icons/doctor-symbol.svg";
-import policeSymbol from "../assets/role-icons/police-symbol.svg";
-import villagerSymbol from "../assets/role-icons/villager-symbol.svg";
-
-const ROLE_CONFIG = [
-  { id: "mafia", name: "Mafia", min: 1, icon: mafiaSymbol },
-  { id: "doctor", name: "Doctor", min: 0, icon: doctorSymbol },
-  { id: "police", name: "Police", min: 0, icon: policeSymbol },
-  { id: "villager", name: "Villager", min: 0, icon: villagerSymbol }
+const ROLE_CATEGORIES = [
+  {
+    id: "civilian",
+    label: "Civilian Roles (Town)",
+    roles: [
+      "villager",
+      "doctor",
+      "elder",
+      "soldier",
+      "best_friends",
+      "judge",
+      "nurse",
+      "psychic",
+      "politician"
+    ]
+  },
+  {
+    id: "police",
+    label: "Police & Law (Town)",
+    roles: ["police", "vigilante", "detective"]
+  },
+  {
+    id: "mafia",
+    label: "Mafia Syndicate",
+    roles: ["mafia", "spy", "hacker", "necromancer"]
+  }
 ];
+
+const INITIAL_ROLES = {
+  mafia: { min: 1, max: 2 },
+  doctor: { min: 0, max: 1 },
+  police: { min: 0, max: 1 },
+  villager: { min: 0, max: 4 },
+  elder: { min: 0, max: 1 },
+  soldier: { min: 0, max: 1 },
+  best_friends: { min: 0, max: 2 },
+  judge: { min: 0, max: 1 },
+  nurse: { min: 0, max: 1 },
+  psychic: { min: 0, max: 1 },
+  politician: { min: 0, max: 1 },
+  vigilante: { min: 0, max: 1 },
+  detective: { min: 0, max: 1 },
+  spy: { min: 0, max: 1 },
+  hacker: { min: 0, max: 1 },
+  necromancer: { min: 0, max: 1 }
+};
 
 function Settings({ onBack, onContinue }) {
   const [playerCount, setPlayerCount] = useState(4);
@@ -19,18 +56,13 @@ function Settings({ onBack, onContinue }) {
 
   const [identityMode, setIdentityMode] = useState("named");
   const [namesExpanded, setNamesExpanded] = useState(false);
+  const [activeCategoryTab, setActiveCategoryTab] = useState("all");
 
   const [playerNames, setPlayerNames] = useState(
     Array.from({ length: 4 }, (_, i) => `Player ${i + 1}`)
   );
 
-  const [roles, setRoles] = useState(() => ({
-    mafia: { min: 1, max: 2 },
-    doctor: { min: 0, max: 1 },
-    police: { min: 0, max: 1 },
-    villager: { min: 0, max: 4 }
-  }));
-
+  const [roles, setRoles] = useState(INITIAL_ROLES);
   const [error, setError] = useState("");
 
   const numericPlayerCount = Number(playerCount) || 0;
@@ -120,12 +152,12 @@ function Settings({ onBack, onContinue }) {
     }
 
     const parsedRoles = {};
-    for (const role of ROLE_CONFIG) {
-      const rawLimits = roles[role.id];
+    for (const roleId of Object.keys(ROLES)) {
+      const rawLimits = roles[roleId] ?? { min: 0, max: 0 };
       const minVal = rawLimits.min === "" ? NaN : Number(rawLimits.min);
       const maxVal = rawLimits.max === "" ? NaN : Number(rawLimits.max);
 
-      parsedRoles[role.id] = { min: minVal, max: maxVal };
+      parsedRoles[roleId] = { min: minVal, max: maxVal };
 
       if (assignment === "manual") {
         if (
@@ -134,25 +166,29 @@ function Settings({ onBack, onContinue }) {
           minVal < 0 ||
           maxVal < minVal
         ) {
-          setError(`Invalid limits for ${role.name}.`);
+          setError(`Invalid limits for ${ROLES[roleId]?.name ?? roleId}.`);
           return;
         }
       }
     }
 
     if (assignment === "manual") {
-      if (parsedRoles.mafia.min < 1) {
+      const totalMafiaMin = Object.keys(ROLES)
+        .filter((id) => ROLES[id].team === "mafia")
+        .reduce((sum, id) => sum + parsedRoles[id].min, 0);
+
+      if (totalMafiaMin < 1 && parsedRoles.mafia.max < 1) {
         setError("At least one Mafia member is required.");
         return;
       }
 
-      const minimumTotal = ROLE_CONFIG.reduce(
-        (total, role) => total + parsedRoles[role.id].min,
+      const minimumTotal = Object.keys(ROLES).reduce(
+        (total, roleId) => total + parsedRoles[roleId].min,
         0
       );
 
-      const maximumTotal = ROLE_CONFIG.reduce(
-        (total, role) => total + parsedRoles[role.id].max,
+      const maximumTotal = Object.keys(ROLES).reduce(
+        (total, roleId) => total + parsedRoles[roleId].max,
         0
       );
 
@@ -178,6 +214,15 @@ function Settings({ onBack, onContinue }) {
     });
   };
 
+  // Filter roles based on active category tab
+  const getVisibleRoles = () => {
+    if (activeCategoryTab === "all") {
+      return Object.keys(ROLES);
+    }
+    const cat = ROLE_CATEGORIES.find(c => c.id === activeCategoryTab);
+    return cat ? cat.roles : Object.keys(ROLES);
+  };
+
   return (
     <main className="settings-page">
       <div className="settings-container">
@@ -188,7 +233,7 @@ function Settings({ onBack, onContinue }) {
         <div className="settings-heading">
           <span className="settings-eyebrow">NEW GAME</span>
           <h1>Game setup</h1>
-          <p>Configure your game before everyone joins in.</p>
+          <p>Configure your game and roles before everyone joins in.</p>
         </div>
 
         {/* Player count */}
@@ -285,7 +330,7 @@ function Settings({ onBack, onContinue }) {
               onClick={() => setAssignment("automatic")}
             >
               <strong>Automatic</strong>
-              <span>Let the game distribute roles.</span>
+              <span>Balanced role distribution based on player count.</span>
             </button>
 
             <button
@@ -298,7 +343,7 @@ function Settings({ onBack, onContinue }) {
               onClick={() => setAssignment("manual")}
             >
               <strong>Manual</strong>
-              <span>Configure role count limits.</span>
+              <span>Customize min/max limits for each of the 16 roles.</span>
             </button>
           </div>
 
@@ -306,50 +351,87 @@ function Settings({ onBack, onContinue }) {
             <div className="role-limits">
               <p>Set the minimum and maximum number of each role.</p>
 
-              {ROLE_CONFIG.map((role) => (
-                <div className="role-limit-row" key={role.id}>
-                  <div className="role-limit-label">
-                    <img
-                      src={role.icon}
-                      alt={`${role.name} icon`}
-                      className="role-limit-icon"
-                    />
-                    <strong>{role.name}</strong>
-                  </div>
+              {/* Category tabs */}
+              <div className="role-category-tabs">
+                <button
+                  type="button"
+                  className={activeCategoryTab === "all" ? "cat-tab active" : "cat-tab"}
+                  onClick={() => setActiveCategoryTab("all")}
+                >
+                  All ({Object.keys(ROLES).length})
+                </button>
+                {ROLE_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={activeCategoryTab === cat.id ? "cat-tab active" : "cat-tab"}
+                    onClick={() => setActiveCategoryTab(cat.id)}
+                  >
+                    {cat.id === "civilian" ? "Civilian" : cat.id === "police" ? "Police" : "Mafia"} ({cat.roles.length})
+                  </button>
+                ))}
+              </div>
 
-                  <label>
-                    Min
-                    <input
-                      type="number"
-                      min="0"
-                      value={roles[role.id].min}
-                      onChange={(event) =>
-                        handleRoleLimitChange(
-                          role.id,
-                          "min",
-                          event.target.value
-                        )
-                      }
-                    />
-                  </label>
+              <div className="role-limits-scroll">
+                {getVisibleRoles().map((roleId) => {
+                  const role = ROLES[roleId];
+                  const icon = ROLE_ASSETS[roleId]?.symbol;
 
-                  <label>
-                    Max
-                    <input
-                      type="number"
-                      min="0"
-                      value={roles[role.id].max}
-                      onChange={(event) =>
-                        handleRoleLimitChange(
-                          role.id,
-                          "max",
-                          event.target.value
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-              ))}
+                  return (
+                    <div className="role-limit-row" key={roleId}>
+                      <div className="role-limit-label">
+                        {icon ? (
+                          <img
+                            src={icon}
+                            alt={`${role.name} icon`}
+                            className="role-limit-icon"
+                          />
+                        ) : (
+                          <span className="role-limit-emoji">{role.icon}</span>
+                        )}
+                        <div>
+                          <strong>{role.name}</strong>
+                          <span className={`role-badge ${role.team}`}>
+                            {role.team === "mafia" ? "Mafia" : "Town"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <label>
+                        Min
+                        <input
+                          type="number"
+                          min="0"
+                          value={roles[roleId]?.min ?? 0}
+                          onChange={(event) =>
+                            handleRoleLimitChange(
+                              roleId,
+                              "min",
+                              event.target.value
+                            )
+                          }
+                        />
+                      </label>
+
+                      <label>
+                        Max
+                        <input
+                          type="number"
+                          min="0"
+                          value={roles[roleId]?.max ?? 0}
+                          onChange={(event) =>
+                            handleRoleLimitChange(
+                              roleId,
+                              "max",
+                              event.target.value
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>

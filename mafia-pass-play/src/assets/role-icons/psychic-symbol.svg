@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Psychic Crystal Ball">
+  <title>Psychic (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#F3EBF7"/>
+  <!-- stand -->
+  <path d="M102 186 Q128 174 154 186 L160 200 H96 Z" fill="#5E3B75"/>
+  <!-- glowing crystal orb -->
+  <circle cx="128" cy="124" r="54" fill="#A875D3" stroke="#874EB8" stroke-width="4"/>
+  <circle cx="128" cy="124" r="42" fill="#C49DE6" opacity="0.8"/>
+  <ellipse cx="116" cy="108" rx="16" ry="10" fill="#fff" opacity="0.6"/>
+  <!-- mystical eye / stars -->
+  <circle cx="128" cy="126" r="6" fill="#43225C"/>
+</svg>

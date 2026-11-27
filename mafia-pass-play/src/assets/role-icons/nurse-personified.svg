@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nurse">
+  <title>Nurse (personified)</title>
+  <defs><clipPath id="np-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#E8F6F3"/>
+  <g clip-path="url(#np-clip)">
+    <!-- teal scrubs -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#38A99B"/>
+    <path d="M110 150 L146 150 L128 190 Z" fill="#fff"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- hair -->
+    <path d="M96 90 C96 66 110 58 128 58 C146 58 160 66 160 90 Z" fill="#754C29"/>
+    <!-- nurse cap -->
+    <path d="M104 62 L152 62 L146 44 L110 44 Z" fill="#F4F9F8" stroke="#D1E4E0" stroke-width="2"/>
+    <rect x="126" y="47" width="4" height="12" fill="#D84B5B"/>
+    <rect x="122" y="51" width="12" height="4" fill="#D84B5B"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Psychic">
+  <title>Psychic (personified)</title>
+  <defs><clipPath id="pcp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#F3EBF7"/>
+  <g clip-path="url(#pcp-clip)">
+    <!-- mystical violet robe -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#4B2868"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- deep hood -->
+    <path d="M84 94 C84 46 104 36 128 36 C152 36 172 46 172 94 C172 136 156 142 128 142 C100 142 84 136 84 94 Z" fill="#693B8E"/>
+    <!-- shadow under hood -->
+    <ellipse cx="128" cy="96" rx="26" ry="24" fill="#241038" opacity="0.85"/>
+    <!-- glowing purple eyes -->
+    <ellipse cx="118" cy="96" rx="4" ry="2" fill="#DDBBF5"/>
+    <ellipse cx="138" cy="96" rx="4" ry="2" fill="#DDBBF5"/>
+  </g>
+</svg>

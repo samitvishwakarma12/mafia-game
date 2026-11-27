@@ -1,4 +1,5 @@
 import "./Home.css";
+import { ROLE_ASSETS } from "../game/roleAssets";
 
 function Home({ onStart }) {
   return (
@@ -28,7 +29,7 @@ function Home({ onStart }) {
           </h1>
 
           <p className="hero-description">
-            Secrets, deception, and a little bit of chaos.
+            16 unique roles across Civilians, Police, and the Mafia Syndicate.
             Gather your friends, pass the device around,
             and find out who's lying.
           </p>
@@ -50,26 +51,48 @@ function Home({ onStart }) {
 
           <div className="preview-cards">
             <div className="role-card citizen">
-              <span className="role-symbol">☀</span>
-              <span className="role-name">CITIZEN</span>
-              <span className="role-sub">THE INNOCENT</span>
+              {ROLE_ASSETS.villager?.symbol ? (
+                <img src={ROLE_ASSETS.villager.symbol} alt="Villager" className="preview-role-svg" />
+              ) : (
+                <span className="role-symbol">☀</span>
+              )}
+              <span className="role-name">VILLAGER</span>
+              <span className="role-sub">CIVILIAN</span>
             </div>
 
             <div className="role-card mafia">
-              <span className="role-symbol">♠</span>
+              {ROLE_ASSETS.mafia?.symbol ? (
+                <img src={ROLE_ASSETS.mafia.symbol} alt="Mafia" className="preview-role-svg" />
+              ) : (
+                <span className="role-symbol">♠</span>
+              )}
               <span className="role-name">MAFIA</span>
-              <span className="role-sub">THE ENEMY</span>
+              <span className="role-sub">SYNDICATE</span>
             </div>
 
             <div className="role-card police">
-              <span className="role-symbol">⌕</span>
+              {ROLE_ASSETS.police?.symbol ? (
+                <img src={ROLE_ASSETS.police.symbol} alt="Police" className="preview-role-svg" />
+              ) : (
+                <span className="role-symbol">⌕</span>
+              )}
               <span className="role-name">POLICE</span>
-              <span className="role-sub">THE SEEKER</span>
+              <span className="role-sub">LAW & ORDER</span>
+            </div>
+
+            <div className="role-card doctor">
+              {ROLE_ASSETS.doctor?.symbol ? (
+                <img src={ROLE_ASSETS.doctor.symbol} alt="Doctor" className="preview-role-svg" />
+              ) : (
+                <span className="role-symbol">✚</span>
+              )}
+              <span className="role-name">DOCTOR</span>
+              <span className="role-sub">HEALER</span>
             </div>
           </div>
 
           <div className="preview-bottom">
-            <span>EVERYONE HAS A SECRET.</span>
+            <span>16 EXPANDED ROLES</span>
             <span>WHO CAN YOU TRUST?</span>
           </div>
         </div>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Elder">
+  <title>Elder (personified)</title>
+  <defs><clipPath id="ep-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#F4EDE2"/>
+  <g clip-path="url(#ep-clip)">
+    <!-- robe -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#6A513E"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- silver hair -->
+    <path d="M96 90 C96 60 110 50 128 50 C146 50 160 60 160 90 Q128 80 96 90 Z" fill="#DCE1E3"/>
+    <!-- wise long white beard -->
+    <path d="M106 108 C106 170 128 185 128 185 C128 185 150 170 150 108 Z" fill="#EBF0F2"/>
+    <!-- golden spectacles -->
+    <circle cx="118" cy="95" r="9" fill="none" stroke="#D4A346" stroke-width="3"/>
+    <circle cx="138" cy="95" r="9" fill="none" stroke="#D4A346" stroke-width="3"/>
+    <line x1="127" y1="95" x2="129" y2="95" stroke="#D4A346" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Magnifying Glass and Footprints">
+  <title>Detective (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#E8EDF2"/>
+  <!-- Magnifying glass -->
+  <circle cx="112" cy="112" r="50" fill="none" stroke="#37485A" stroke-width="12"/>
+  <circle cx="112" cy="112" r="44" fill="#A8C8E8" opacity="0.4"/>
+  <line x1="150" y1="150" x2="198" y2="198" stroke="#37485A" stroke-width="16" stroke-linecap="round"/>
+  <!-- Footprint silhouettes inside glass -->
+  <ellipse cx="106" cy="116" rx="10" ry="16" fill="#37485A" opacity="0.8"/>
+  <ellipse cx="124" cy="100" rx="9" ry="14" fill="#37485A" opacity="0.8"/>
+</svg>

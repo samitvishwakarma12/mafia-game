@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Capitol Dome and Rosette">
+  <title>Politician (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#E6EEF8"/>
+  <!-- Capitol pediment & columns -->
+  <polygon points="128,64 68,96 188,96" fill="#2E4870"/>
+  <rect x="76" y="96" width="104" height="10" fill="#4B668F"/>
+  <rect x="84" y="106" width="10" height="60" fill="#2E4870"/>
+  <rect x="108" y="106" width="10" height="60" fill="#2E4870"/>
+  <rect x="138" y="106" width="10" height="60" fill="#2E4870"/>
+  <rect x="162" y="106" width="10" height="60" fill="#2E4870"/>
+  <rect x="68" y="166" width="120" height="14" fill="#4B668F"/>
+  <rect x="58" y="180" width="140" height="12" fill="#2E4870"/>
+</svg>

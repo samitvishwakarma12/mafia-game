@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Soldier Shield">
+  <title>Soldier (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#E4EAE0"/>
+  <!-- iron shield -->
+  <path d="M128 48 L188 72 V132 C188 174 160 206 128 218 C96 206 68 174 68 132 V72 Z" fill="#4B634E" stroke="#314333" stroke-width="6"/>
+  <path d="M128 62 L174 82 V128 C174 162 152 188 128 198 C104 188 82 162 82 128 V82 Z" fill="#657F69"/>
+  <!-- star insignia -->
+  <polygon points="128,92 136,114 158,114 140,128 147,150 128,136 109,150 116,128 98,114 120,114" fill="#E8BA45"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Best Friends Handshake">
+  <title>Best Friends (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#FCE9ED"/>
+  <!-- two entwined hearts / hands -->
+  <path d="M86 112 C72 90 94 66 114 86 L128 100 L142 86 C162 66 184 90 170 112 L128 156 Z" fill="#E2657A"/>
+  <path d="M80 148 C94 136 118 136 132 148 L146 160 C154 168 154 180 146 188 C138 196 126 196 118 188 Z" fill="#F497A7"/>
+  <circle cx="108" cy="154" r="8" fill="#fff" opacity="0.6"/>
+  <circle cx="148" cy="154" r="8" fill="#fff" opacity="0.6"/>
+</svg>

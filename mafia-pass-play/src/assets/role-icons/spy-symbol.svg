@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Spy Sunglasses and Earpiece">
+  <title>Spy (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#EFE8EC"/>
+  <!-- Dark spy shades -->
+  <path d="M72 108 L116 108 C120 108 122 120 118 136 C114 150 96 154 80 148 C70 144 68 126 72 108 Z" fill="#221D24"/>
+  <path d="M184 108 L140 108 C136 108 134 120 138 136 C142 150 160 154 176 148 C186 144 188 126 184 108 Z" fill="#221D24"/>
+  <line x1="116" y1="114" x2="140" y2="114" stroke="#221D24" stroke-width="6"/>
+  <!-- Glare reflections -->
+  <line x1="84" y1="116" x2="98" y2="142" stroke="#fff" stroke-width="3" opacity="0.4"/>
+  <line x1="152" y1="116" x2="166" y2="142" stroke="#fff" stroke-width="3" opacity="0.4"/>
+</svg>

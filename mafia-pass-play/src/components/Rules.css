@@ -119,3 +119,98 @@
   background: #ffd17b;
   transform: translateY(-2px);
 }
+
+.rules-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.rules-tab {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #b9b5cc;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.rules-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.rules-tab.active {
+  border-color: #f7bc55;
+  background: rgba(247, 188, 85, 0.15);
+  color: #f7bc55;
+}
+
+.roles-codex {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.codex-category h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  color: #f7bc55;
+  margin: 0 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+}
+
+.codex-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.codex-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(36, 29, 56, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.codex-card.town {
+  border-left: 4px solid #14b8a6;
+}
+
+.codex-card.mafia {
+  border-left: 4px solid #ef4444;
+}
+
+.codex-icon img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.codex-icon span {
+  font-size: 1.6rem;
+  width: 36px;
+  text-align: center;
+  display: block;
+}
+
+.codex-info strong {
+  display: block;
+  font-size: 0.95rem;
+  color: white;
+  margin-bottom: 4px;
+}
+
+.codex-info p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #b9b5cc;
+  line-height: 1.4;
+}

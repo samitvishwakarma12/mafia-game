@@ -20,7 +20,16 @@ export function useGameController(initialPlayers) {
   const [selectedTarget, setSelectedTarget] = useState("");
   const [actionAbstained, setActionAbstained] = useState(false);
 
-  // Night results and private investigation
+  // Sub-actions for special roles
+  const [psychicSubType, setPsychicSubType] = useState("revive"); // 'revive' | 'burn'
+  const [necroSubTargetId, setNecroSubTargetId] = useState("");
+
+  // Persistent team intel & tracking across rounds
+  const [knownSpyIntel, setKnownSpyIntel] = useState([]);
+  const [detectiveReports, setDetectiveReports] = useState({}); // { [playerId]: report }
+  const [dayHackedTargetId, setDayHackedTargetId] = useState(null);
+
+  // Night results and private results
   const [nightResult, setNightResult] = useState(null);
   const [privateResults, setPrivateResults] = useState([]);
   const [privateIndex, setPrivateIndex] = useState(0);
@@ -96,16 +105,47 @@ export function useGameController(initialPlayers) {
   const revealAction = () => {
     setSelectedTarget("");
     setActionAbstained(false);
+    setPsychicSubType("revive");
+    setNecroSubTargetId("");
     setError("");
     setPhase("action");
   };
 
   // Resolve all submitted night actions
   const finishNight = (submittedActions) => {
-    const result = resolveNight(players, submittedActions);
+    // If Hacker used day ability, ensure it is represented
+    const finalActions = [...submittedActions];
+    if (dayHackedTargetId) {
+      const hackerPlayer = players.find(p => p.alive && p.roleId === "hacker");
+      if (hackerPlayer && !finalActions.some(a => a.playerId === hackerPlayer.id && a.type === "hack")) {
+        finalActions.push({
+          playerId: hackerPlayer.id,
+          type: "hack",
+          targetId: dayHackedTargetId
+        });
+      }
+    }
+
+    const result = resolveNight(players, finalActions);
 
     setPlayers(result.players);
     setNightResult(result);
+    setDayHackedTargetId(null); // Reset day hack for next day
+
+    // Save spy intel
+    if (result.spyIntel?.length > 0) {
+      setKnownSpyIntel(prev => [...prev, ...result.spyIntel]);
+    }
+
+    // Save detective reports for next round's action screen
+    const detReport = result.privateResults.find(r => r.type === "detectiveReport");
+    if (detReport) {
+      setDetectiveReports(prev => ({
+        ...prev,
+        [detReport.playerId]: detReport.message
+      }));
+    }
+
     setPrivateResults([]);
     setPrivateIndex(0);
 
@@ -116,22 +156,31 @@ export function useGameController(initialPlayers) {
   const submitAction = () => {
     if (!currentActionPlayer || !currentRole) return;
 
+    // If player is hacked, show notification and proceed
+    if (currentActionPlayer.hacked) {
+      setPrivateResults([
+        {
+          playerId: currentActionPlayer.id,
+          title: "⚠️ SYSTEM COMPROMISED",
+          message: "You were hacked by the Mafia's Hacker! Your night action was completely disabled tonight."
+        }
+      ]);
+      setPrivateIndex(0);
+      setPhase("private-result");
+      return;
+    }
+
     const actionType = currentRole.action?.type ?? "none";
 
-    const canAbstain = [
-      "mafiaVote",
-      "protect",
-      "investigate"
-    ].includes(actionType);
+    // All active roles can choose to abstain/skip
+    const canAbstain = Boolean(currentRole.action);
 
     if (
       currentRole.action &&
       !selectedTarget &&
       (!canAbstain || !actionAbstained)
     ) {
-      setError(
-        "⚠️ Pick someone to  kill or choose the abstain (no kill) option below."
-      );
+      setError("⚠️ Select a target or choose to abstain / skip tonight.");
       return;
     }
 
@@ -139,37 +188,68 @@ export function useGameController(initialPlayers) {
       selectedTarget &&
       !eligibleTargets.some(target => target.id === selectedTarget)
     ) {
-      setError("🚫 That player is no longer a valid target.");
+      setError("🚫 That player is not an eligible target.");
       return;
     }
 
     const action = {
       playerId: currentActionPlayer.id,
       type: actionType,
-      targetId: selectedTarget || null
+      targetId: selectedTarget || null,
+      subType: currentRole.id === "psychic" ? psychicSubType : undefined,
+      subTargetId: currentRole.id === "necromancer" ? necroSubTargetId : undefined
     };
 
     setActions(prev => {
       const updated = [...prev, action];
 
-      // Show investigation result privately to the police
+      // Immediate private feedback for investigative / psychic roles
+      let immediateResult = null;
+
       if (action.type === "investigate" && action.targetId) {
-        const target = players.find(
-          player => player.id === action.targetId
-        );
-
+        const target = players.find(p => p.id === action.targetId);
         if (target) {
-          setPrivateResults([
-            {
-              playerId: currentActionPlayer.id,
-              targetName: target.name,
-              isMafia: target.roleId === "mafia"
-            }
-          ]);
-
-          setPrivateIndex(0);
-          setPhase("private-result");
+          const targetRole = getRole(target.roleId);
+          immediateResult = {
+            playerId: currentActionPlayer.id,
+            title: "🔍 POLICE INVESTIGATION",
+            targetName: target.name,
+            isMafia: targetRole?.team === "mafia",
+            message: targetRole?.team === "mafia"
+              ? `⚠️ GUILTY: ${target.name} belongs to the Mafia syndicate!`
+              : `✅ INNOCENT: ${target.name} does NOT belong to the Mafia.`
+          };
         }
+      } else if (action.type === "spyInvestigate" && action.targetId) {
+        const target = players.find(p => p.id === action.targetId);
+        if (target) {
+          const targetRole = getRole(target.roleId);
+          immediateResult = {
+            playerId: currentActionPlayer.id,
+            title: "🕶️ SPY INFILTRATION REPORT",
+            targetName: target.name,
+            roleName: targetRole?.name ?? "Unknown",
+            message: `🎯 Target Identified: ${target.name} is a ${targetRole?.name ?? "Unknown"} (${targetRole?.team?.toUpperCase()}). Discovered intel is shared with the Mafia.`
+          };
+        }
+      } else if (action.type === "psychicPower" && action.targetId && psychicSubType === "burn") {
+        const target = players.find(p => p.id === action.targetId);
+        if (target) {
+          const targetRole = getRole(target.roleId);
+          immediateResult = {
+            playerId: currentActionPlayer.id,
+            title: "🔮 PSYCHIC SOUL BURN",
+            targetName: target.name,
+            roleName: targetRole?.name ?? "Unknown",
+            message: `🔥 Soul Revelation: You channeled ${target.name}'s spirit. In life, they were the ${targetRole?.name ?? "Unknown"}.`
+          };
+        }
+      }
+
+      if (immediateResult) {
+        setPrivateResults([immediateResult]);
+        setPrivateIndex(0);
+        setPhase("private-result");
       } else if (safeTurnIndex + 1 < alivePlayers.length) {
         setTurnIndex(safeTurnIndex + 1);
         setPhase("action-handoff");
@@ -183,7 +263,7 @@ export function useGameController(initialPlayers) {
     setError("");
   };
 
-  // Close the police's private result and continue the night
+  // Close the private result screen and proceed
   const finishPrivateResult = () => {
     setPrivateResults([]);
     setPrivateIndex(0);
@@ -283,9 +363,16 @@ export function useGameController(initialPlayers) {
 
     setSelectedTarget("");
     setActionAbstained(false);
+    setPsychicSubType("revive");
+    setNecroSubTargetId("");
     setError("");
 
     setPhase("action-handoff");
+  };
+
+  // Hacker daytime action
+  const hackPlayerInDaytime = (targetId) => {
+    setDayHackedTargetId(targetId);
   };
 
   // Discussion timer controls
@@ -317,6 +404,16 @@ export function useGameController(initialPlayers) {
     setSelectedTarget,
     actionAbstained,
     setActionAbstained,
+
+    psychicSubType,
+    setPsychicSubType,
+    necroSubTargetId,
+    setNecroSubTargetId,
+
+    knownSpyIntel,
+    detectiveReports,
+    dayHackedTargetId,
+    hackPlayerInDaytime,
 
     nightResult,
     timeLeft,

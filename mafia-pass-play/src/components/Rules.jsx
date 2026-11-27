@@ -1,5 +1,7 @@
-
+import { useState } from "react";
 import "./Rules.css";
+import { ROLES } from "../game/roles";
+import { ROLE_ASSETS } from "../game/roleAssets";
 
 const rules = [
   {
@@ -40,7 +42,15 @@ const rules = [
   }
 ];
 
+const CATEGORIES = [
+  { id: "civilian", title: "Civilian Roles (Town)" },
+  { id: "police", title: "Police & Law Roles (Town)" },
+  { id: "mafia", title: "Mafia Syndicate Roles" }
+];
+
 function Rules({ onContinue, onBack }) {
+  const [activeTab, setActiveTab] = useState("rules"); // 'rules' | 'roles'
+
   return (
     <main className="rules-page">
       <div className="rules-container">
@@ -52,29 +62,79 @@ function Rules({ onContinue, onBack }) {
           <span className="rules-eyebrow">BEFORE THE GAME</span>
           <h1>Know the rules.</h1>
           <p>
-            A few simple rules to keep the game fair and enjoyable
-            for everyone.
+            Learn the core guidelines and discover all 16 roles in the game.
           </p>
         </div>
 
-        <div className="rules-list">
-          {rules.map((rule, index) => (
-            <article className="rule-card" key={rule.title}>
-              <div className="rule-icon">{rule.icon}</div>
-
-              <div className="rule-content">
-                <span className="rule-number">
-                  RULE {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3>{rule.title}</h3>
-                <p>{rule.description}</p>
-              </div>
-            </article>
-          ))}
+        {/* Tab Switcher */}
+        <div className="rules-tabs">
+          <button
+            type="button"
+            className={activeTab === "rules" ? "rules-tab active" : "rules-tab"}
+            onClick={() => setActiveTab("rules")}
+          >
+            📋 Code of Conduct
+          </button>
+          <button
+            type="button"
+            className={activeTab === "roles" ? "rules-tab active" : "rules-tab"}
+            onClick={() => setActiveTab("roles")}
+          >
+            🎭 Roles Codex ({Object.keys(ROLES).length})
+          </button>
         </div>
 
+        {activeTab === "rules" ? (
+          <div className="rules-list">
+            {rules.map((rule, index) => (
+              <article className="rule-card" key={rule.title}>
+                <div className="rule-icon">{rule.icon}</div>
+
+                <div className="rule-content">
+                  <span className="rule-number">
+                    RULE {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3>{rule.title}</h3>
+                  <p>{rule.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="roles-codex">
+            {CATEGORIES.map(cat => {
+              const categoryRoles = Object.values(ROLES).filter(r => r.category === cat.id);
+              return (
+                <div key={cat.id} className="codex-category">
+                  <h2>{cat.title}</h2>
+                  <div className="codex-grid">
+                    {categoryRoles.map(role => {
+                      const icon = ROLE_ASSETS[role.id]?.symbol;
+                      return (
+                        <div key={role.id} className={`codex-card ${role.team}`}>
+                          <div className="codex-icon">
+                            {icon ? (
+                              <img src={icon} alt={role.name} />
+                            ) : (
+                              <span>{role.icon}</span>
+                            )}
+                          </div>
+                          <div className="codex-info">
+                            <strong>{role.name}</strong>
+                            <p>{role.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="rules-footer">
-          <p>Make sure everyone has read these rules.</p>
+          <p>Make sure everyone has reviewed the rules and roles.</p>
           <button className="rules-continue" onClick={onContinue}>
             Everyone is ready →
           </button>

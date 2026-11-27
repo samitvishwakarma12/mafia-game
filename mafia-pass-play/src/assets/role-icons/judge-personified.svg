@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Judge">
+  <title>Judge (personified)</title>
+  <defs><clipPath id="jp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
+  <circle cx="128" cy="128" r="120" fill="#EDEBF4"/>
+  <g clip-path="url(#jp-clip)">
+    <!-- judicial black robe -->
+    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#2B2438"/>
+    <!-- white legal collar jabot -->
+    <path d="M116 150 L140 150 L134 196 L128 190 L122 196 Z" fill="#F4F4F6"/>
+    <!-- neck + head -->
+    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
+    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
+    <!-- judge powdered wig -->
+    <path d="M92 92 C88 60 102 46 128 46 C154 46 168 60 164 92 C168 120 158 136 152 140 C146 128 152 108 150 96 C144 88 136 84 128 84 C120 84 112 88 106 96 C104 108 110 128 104 140 C98 136 88 120 92 92 Z" fill="#DDE1E6"/>
+  </g>
+</svg>

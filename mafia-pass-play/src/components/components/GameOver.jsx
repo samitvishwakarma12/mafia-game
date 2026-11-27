@@ -1,10 +1,13 @@
 import { getRole } from "../../game/roles";
+import { ROLE_ASSETS } from "../../game/roleAssets";
 
 export default function GameOver({ winner, players, onBack }) {
+  const isTown = winner === "town";
+
   return (
     <section className="game-over daytime-layout">
       <div className="winner-icon">
-        {winner === "town" ? "☀️" : "♠️"}
+        {isTown ? "☀️" : "♠️"}
       </div>
 
       <span className="game-eyebrow daytime-eyebrow">
@@ -12,33 +15,46 @@ export default function GameOver({ winner, players, onBack }) {
       </span>
 
       <h1 className="daytime-heading">
-        {winner === "town"
-          ? "The CITIZENS Triumphed!"
-          : "The MAFIAS Conquered!"}
+        {isTown
+          ? "The TOWN Triumphed!"
+          : "The MAFIA Conquered!"}
       </h1>
 
       <p className="daytime-desc">
-        {winner === "town"
-          ? "All MAFIA members have been removed from town. CITIZENS wins"
-          : "The MAFIA members rule over CITIZENS. MAFIA wins."}
+        {isTown
+          ? "All Mafia syndicate members have been eliminated. Peace has returned to the town!"
+          : "The Mafia syndicate has seized control of the town!"}
       </p>
 
       <h3>📜 Final Role Ledger</h3>
 
       <div className="final-players">
-        {players.map(player => (
-          <div className="final-player" key={player.id}>
-            <span>👤 {player.name}</span>
+        {players.map(player => {
+          const role = getRole(player.roleId);
+          const icon = ROLE_ASSETS[player.roleId]?.symbol;
 
-            <strong>
-              {getRole(player.roleId)?.name}
-            </strong>
+          return (
+            <div className="final-player" key={player.id}>
+              <div className="final-player-info">
+                {icon ? (
+                  <img src={icon} alt={role?.name} className="final-role-icon" />
+                ) : (
+                  <span>{role?.icon ?? "👤"}</span>
+                )}
+                <span className="final-name">{player.name}</span>
+              </div>
 
-            <span className={player.alive ? "status-alive" : "status-dead"}>
-              {player.alive ? "🟢 Alive" : "🔴 Dead"}
-            </span>
-          </div>
-        ))}
+              <div className="final-role-badge-col">
+                <strong>{role?.name ?? player.roleId}</strong>
+                <small className={`role-badge ${role?.team}`}>{role?.category?.toUpperCase()}</small>
+              </div>
+
+              <span className={player.alive ? "status-alive" : "status-dead"}>
+                {player.alive ? "🟢 Alive" : "🔴 Eliminated"}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       <button className="game-primary daytime-btn" onClick={onBack}>

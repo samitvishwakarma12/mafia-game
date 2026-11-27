@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Hacker Terminal">
+  <title>Hacker (symbol)</title>
+  <circle cx="128" cy="128" r="120" fill="#E0EFF0"/>
+  <!-- Cyber screen -->
+  <rect x="58" y="70" width="140" height="100" rx="10" fill="#15222E" stroke="#253A4D" stroke-width="6"/>
+  <!-- Stand -->
+  <rect x="120" y="170" width="16" height="20" fill="#253A4D"/>
+  <rect x="96" y="190" width="64" height="8" rx="2" fill="#253A4D"/>
+  <!-- Green terminal code prompt >_ -->
+  <text x="76" y="110" font-family="monospace" font-size="24" font-weight="bold" fill="#00E676">&gt;_</text>
+  <rect x="110" y="96" width="12" height="18" fill="#00E676"/>
+  <line x1="76" y1="130" x2="140" y2="130" stroke="#00E676" stroke-width="4" stroke-linecap="round"/>
+  <line x1="76" y1="146" x2="164" y2="146" stroke="#00E676" stroke-width="4" stroke-linecap="round"/>
+</svg>
