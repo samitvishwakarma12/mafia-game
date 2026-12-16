@@ -6,7 +6,7 @@ import { triggerHaptic } from "../utils/haptics";
 
 const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
 
-function Home({ onStart, onOpenRoles, onOpenRules }) {
+function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenRules }) {
   const [scenePulse, setScenePulse] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { websiteStyle } = usePreferences();
@@ -51,6 +51,16 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
         </div>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="nav-link-btn"
+            onClick={() => {
+              triggerHaptic("tap");
+              onOpenProfiles();
+            }}
+          >
+            Profiles
+          </button>
           <button type="button" className="nav-link-btn" onClick={handleOpenRolesClick}>
             16 Roles
           </button>

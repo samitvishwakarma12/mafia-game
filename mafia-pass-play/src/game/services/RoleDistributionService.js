@@ -1,9 +1,10 @@
 /**
  * @file RoleDistributionService.js
- * @description Domain service handling balanced automatic role distribution.
+ * @description Domain service handling balanced automatic and profile-preferred role distribution.
  */
 
 import { Player } from "../models/Player.js";
+import { roleRegistry } from "../registry/RoleRegistry.js";
 
 function shuffle(array) {
   const result = [...array];
@@ -14,85 +15,147 @@ function shuffle(array) {
   return result;
 }
 
+const REPEATABLE_ROLES = new Set(["villager", "mafia"]);
+
 export class RoleDistributionService {
   /**
-   * Generates a balanced list of roles based on total player count.
-   * Assigns up to 33% (rounded up) Mafia roles, capped so Town always
-   * starts with a strict majority.
-   *
+   * Computes balanced category counts ("mafia", "police", "civilian") for N players.
    * @param {number} playerCount
-   * @returns {string[]} Shuffled role IDs
+   * @returns {string[]} Shuffled category assignments of length playerCount
    */
-  distributeAutomatic(playerCount) {
+  distributeCategories(playerCount) {
     if (playerCount < 4) {
       throw new Error("A minimum of 4 players is required.");
     }
 
-    // 33% rounded up, capped below half so Mafia does not win at start
     const mafiaCount = Math.min(
       Math.floor((playerCount - 1) / 2),
       Math.max(1, Math.ceil(playerCount * 0.33))
     );
-    const mafiaSpecialPool = ["spy", "hacker", "necromancer"];
-    const selectedMafiaRoles = ["mafia"];
 
-    for (let i = 1; i < mafiaCount; i++) {
-      if (i <= mafiaSpecialPool.length) {
-        selectedMafiaRoles.push(mafiaSpecialPool[i - 1]);
-      } else {
-        selectedMafiaRoles.push("mafia");
-      }
-    }
+    const desiredPolice = playerCount >= 11 ? 3 : playerCount >= 7 ? 2 : 1;
+    const policeCount = Math.min(desiredPolice, Math.max(1, playerCount - mafiaCount - 2));
+    const civilianCount = Math.max(1, playerCount - mafiaCount - policeCount);
 
-    const roleList = [...selectedMafiaRoles, "doctor", "police"];
-
-    const townPool = [
-      "soldier",
-      "elder",
-      "detective",
-      "vigilante",
-      "judge",
-      "nurse",
-      "psychic",
-      "politician"
+    const categories = [
+      ...Array(mafiaCount).fill("mafia"),
+      ...Array(policeCount).fill("police"),
+      ...Array(civilianCount).fill("civilian")
     ];
 
-    let remainingSlots = playerCount - roleList.length;
-
-    // In larger games (8+ players), add a pair of Best Friends if room permits
-    if (remainingSlots >= 4 && playerCount >= 8) {
-      roleList.push("best_friends", "best_friends");
-      remainingSlots -= 2;
-    }
-
-    const shuffledTownPool = shuffle(townPool);
-    while (remainingSlots > 2 && shuffledTownPool.length > 0) {
-      roleList.push(shuffledTownPool.pop());
-      remainingSlots--;
-    }
-
-    roleList.push(...Array(remainingSlots).fill("villager"));
-
-    return shuffle(roleList);
+    return shuffle(categories);
   }
 
   /**
-   * Instantiates Player models from names and assigns them balanced roles.
-   * @param {string[]} names - Player names
+   * Picks a specific role ID within `category`, honoring `preferredIds` when available.
+   * Falls back to random available role in `category`, then repeatable base role.
+   */
+  pickRoleForCategory(category, preferredIds, usedUniqueRoles) {
+    const categoryRoles = roleRegistry.getByCategory(category).map((r) => r.id);
+    const fallbackRole = category === "mafia" ? "mafia" : category === "police" ? "police" : "villager";
+
+    const isAvailable = (roleId) =>
+      categoryRoles.includes(roleId) &&
+      (REPEATABLE_ROLES.has(roleId) || !usedUniqueRoles.has(roleId));
+
+    // 1. Try profile's preferred roles in this category
+    if (Array.isArray(preferredIds) && preferredIds.length > 0) {
+      const availablePreferred = shuffle(preferredIds).filter(isAvailable);
+      if (availablePreferred.length > 0) {
+        const chosen = availablePreferred[0];
+        if (!REPEATABLE_ROLES.has(chosen)) usedUniqueRoles.add(chosen);
+        return chosen;
+      }
+    }
+
+    // 2. Otherwise pick randomly from available roles in this category
+    const availablePool = shuffle(categoryRoles).filter(isAvailable);
+    if (availablePool.length > 0) {
+      // Prefer non-repeatable special roles first if available, or random mix
+      const chosen = availablePool[0];
+      if (!REPEATABLE_ROLES.has(chosen)) usedUniqueRoles.add(chosen);
+      return chosen;
+    }
+
+    // 3. Repeatable fallback
+    return fallbackRole;
+  }
+
+  /**
+   * Legacy helper: generates a balanced list of roles based on total player count.
+   * @param {number} playerCount
+   * @returns {string[]} Shuffled role IDs
+   */
+  distributeAutomatic(playerCount) {
+    const categories = this.distributeCategories(playerCount);
+    const usedUniqueRoles = new Set();
+    return categories.map((category) =>
+      this.pickRoleForCategory(category, [], usedUniqueRoles)
+    );
+  }
+
+  /**
+   * Instantiates Player models from participant entries (profile-backed or guest)
+   * using two-step distribution:
+   *   1. Assign each player a role type (civilian, police, or mafia).
+   *   2. Assign a role within that type from their profile preferences (or randomly for guests).
+   *
+   * @param {Array<string | { name: string, profileId?: string|null, preferredRoles?: Object }>} participants
    * @returns {Player[]}
    */
-  createPlayers(names) {
-    const roleList = this.distributeAutomatic(names.length);
+  createPlayers(participants) {
+    if (!Array.isArray(participants) || participants.length < 4) {
+      throw new Error("A minimum of 4 players is required.");
+    }
 
-    const players = names.map((name, index) => new Player({
-      id: `player-${index + 1}`,
-      name,
-      roleId: roleList[index],
-      alive: true
+    const normalized = participants.map((entry) =>
+      typeof entry === "string"
+        ? { name: entry, profileId: null, preferredRoles: null }
+        : entry
+    );
+
+    // Step 1: Assign each player a balanced role category
+    const categories = this.distributeCategories(normalized.length);
+
+    // Step 2: Assign specific roles, prioritizing players with profile preferences
+    const indexed = normalized.map((p, idx) => ({
+      ...p,
+      originalIndex: idx,
+      category: categories[idx]
     }));
 
-    // Pair Best Friends together
-    const bestFriends = players.filter(p => p.roleId === "best_friends");
+    // Assign profile-backed players first within shuffled order so their preferences are honored fairly
+    const profileFirstOrder = [
+      ...shuffle(indexed.filter((p) => Boolean(p.preferredRoles))),
+      ...shuffle(indexed.filter((p) => !p.preferredRoles))
+    ];
+
+    const usedUniqueRoles = new Set();
+    const assignedRoleByIndex = new Array(normalized.length);
+
+    for (const participant of profileFirstOrder) {
+      const preferredForCategory =
+        participant.preferredRoles?.[participant.category] ?? [];
+      const chosenRole = this.pickRoleForCategory(
+        participant.category,
+        preferredForCategory,
+        usedUniqueRoles
+      );
+      assignedRoleByIndex[participant.originalIndex] = chosenRole;
+    }
+
+    const players = normalized.map(
+      (participant, index) =>
+        new Player({
+          id: `player-${index + 1}`,
+          name: participant.name,
+          roleId: assignedRoleByIndex[index],
+          alive: true
+        })
+    );
+
+    // Pair Best Friends together if 2+ players received it
+    const bestFriends = players.filter((p) => p.roleId === "best_friends");
     for (let i = 0; i < bestFriends.length - 1; i += 2) {
       const p1 = bestFriends[i];
       const p2 = bestFriends[i + 1];

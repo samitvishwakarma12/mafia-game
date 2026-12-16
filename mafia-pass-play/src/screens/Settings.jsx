@@ -1,132 +1,113 @@
 import { useState } from "react";
 import "./Settings.css";
+import { useProfiles } from "../hooks/useProfiles";
 import { triggerHaptic } from "../utils/haptics";
 
-const SAVED_NAMES_KEY = "mafia_saved_player_names";
+function Settings({ initialSettings, onBack, onOpenProfiles, onContinue }) {
+  const { profiles } = useProfiles();
 
-function loadSavedPlayerNames(initialNames, minCount) {
-  let stored = [];
-  try {
-    const raw = localStorage.getItem(SAVED_NAMES_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) stored = parsed;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-
-  const source = initialNames?.length ? initialNames : stored;
-  const targetLen = Math.max(minCount, source.length);
-
-  return Array.from({ length: targetLen }, (_, index) => {
-    const candidate = typeof source[index] === "string" ? source[index] : "";
-    return candidate.trim() ? candidate : `Player ${index + 1}`;
-  });
-}
-
-function savePlayerNames(names) {
-  try {
-    localStorage.setItem(SAVED_NAMES_KEY, JSON.stringify(names));
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
-function Settings({ initialSettings, onBack, onContinue }) {
-  const initialCount = initialSettings?.playerCount ?? 4;
-  const [playerCount, setPlayerCount] = useState(initialCount);
-  const [namesExpanded, setNamesExpanded] = useState(true);
-
-  const [playerNames, setPlayerNames] = useState(() =>
-    loadSavedPlayerNames(initialSettings?.playerNames, initialCount)
+  const [selectedProfileIds, setSelectedProfileIds] = useState(
+    () => initialSettings?.selectedProfileIds ?? []
   );
-
+  const [guestNames, setGuestNames] = useState(
+    () => initialSettings?.guestNames ?? []
+  );
+  const [guestInput, setGuestInput] = useState("");
   const [error, setError] = useState("");
 
-  const numericPlayerCount = Number(playerCount) || 0;
+  const activeProfiles = profiles.filter((p) => selectedProfileIds.includes(p.id));
+  const participants = [
+    ...activeProfiles.map((p) => ({
+      key: p.id,
+      name: p.name,
+      profileId: p.id,
+      preferredRoles: p.preferredRoles
+    })),
+    ...guestNames.map((gName, idx) => ({
+      key: `guest-${idx}-${gName}`,
+      name: gName,
+      profileId: null,
+      preferredRoles: null,
+      guestIndex: idx
+    }))
+  ];
+
+  const totalCount = participants.length;
   const mafiaPreviewCount =
-    numericPlayerCount >= 4
+    totalCount >= 4
       ? Math.min(
-          Math.floor((numericPlayerCount - 1) / 2),
-          Math.max(1, Math.ceil(numericPlayerCount * 0.33))
+          Math.floor((totalCount - 1) / 2),
+          Math.max(1, Math.ceil(totalCount * 0.33))
         )
       : 1;
 
-  const handlePlayerCountChange = (event) => {
-    const rawValue = event.target.value;
-
-    if (rawValue === "") {
-      setPlayerCount("");
-      setError("");
-      return;
-    }
-
-    const parsed = Number(rawValue);
-    if (Number.isNaN(parsed)) return;
-
-    setPlayerCount(rawValue);
-
-    if (parsed >= 1) {
-      setPlayerNames((currentNames) => {
-        if (parsed <= currentNames.length) return currentNames;
-        return Array.from(
-          { length: parsed },
-          (_, index) => currentNames[index] ?? `Player ${index + 1}`
-        );
-      });
-    }
-
+  const toggleProfile = (profileId) => {
     setError("");
-  };
-
-  const handleNameChange = (index, value) => {
-    setPlayerNames((currentNames) => {
-      const updated = currentNames.map((name, i) => (i === index ? value : name));
-      savePlayerNames(updated);
-      return updated;
+    setSelectedProfileIds((prev) => {
+      if (prev.includes(profileId)) {
+        triggerHaptic("tap");
+        return prev.filter((id) => id !== profileId);
+      }
+      triggerHaptic("select");
+      return [...prev, profileId];
     });
   };
 
+  const handleAddGuest = (e) => {
+    e.preventDefault();
+    const clean = guestInput.trim();
+    if (!clean) {
+      triggerHaptic("error");
+      setError("Enter a name to add a guest player.");
+      return;
+    }
+
+    const duplicate = participants.some(
+      (p) => p.name.toLowerCase() === clean.toLowerCase()
+    );
+    if (duplicate) {
+      triggerHaptic("error");
+      setError(`"${clean}" is already in the match roster.`);
+      return;
+    }
+
+    triggerHaptic("select");
+    setGuestNames((prev) => [...prev, clean]);
+    setGuestInput("");
+    setError("");
+  };
+
+  const removeGuest = (guestIndex) => {
+    triggerHaptic("tap");
+    setGuestNames((prev) => prev.filter((_, i) => i !== guestIndex));
+    setError("");
+  };
+
   const handleContinue = () => {
-    const finalPlayerCount = Number(playerCount);
-
-    if (playerCount === "" || !Number.isInteger(finalPlayerCount) || finalPlayerCount < 4) {
+    if (participants.length < 4) {
       triggerHaptic("error");
-      setError("At least 4 players are required.");
+      setError("At least 4 players are required to start a game.");
       return;
     }
 
-    const cleanedNames = playerNames
-      .slice(0, finalPlayerCount)
-      .map((name) => (name || "").trim());
-
-    if (cleanedNames.some((name) => !name)) {
+    const lowerNames = participants.map((p) => p.name.toLowerCase());
+    if (new Set(lowerNames).size !== lowerNames.length) {
       triggerHaptic("error");
-      setError("Please enter a name for every player.");
-      return;
-    }
-
-    if (
-      new Set(cleanedNames.map((name) => name.toLowerCase())).size !==
-      cleanedNames.length
-    ) {
-      triggerHaptic("error");
-      setError("Every player must have a unique name.");
+      setError("Every player in the match must have a unique name.");
       return;
     }
 
     triggerHaptic("confirm");
-
-    const mergedSavedNames = [
-      ...cleanedNames,
-      ...playerNames.slice(finalPlayerCount)
-    ];
-    savePlayerNames(mergedSavedNames);
-
     onContinue({
-      playerCount: finalPlayerCount,
-      playerNames: cleanedNames
+      playerCount: participants.length,
+      playerNames: participants.map((p) => p.name),
+      participants: participants.map(({ name, profileId, preferredRoles }) => ({
+        name,
+        profileId,
+        preferredRoles
+      })),
+      selectedProfileIds,
+      guestNames
     });
   };
 
@@ -146,85 +127,147 @@ function Settings({ initialSettings, onBack, onContinue }) {
         <div className="settings-heading">
           <span className="settings-eyebrow">✦ TOWN REGISTRY</span>
           <h1>Gather the town.</h1>
-          <p>Set your player count and enter everyone&apos;s name before nightfall.</p>
+          <p>
+            Select saved player profiles for this match or add guest players without a
+            profile (guests receive random roles).
+          </p>
         </div>
 
-        {/* Player count */}
-        <section className="settings-section">
-          <div className="section-header-row">
+        {/* Saved Profiles Selection */}
+        <section className="settings-card">
+          <div className="settings-card-header">
             <div>
-              <h3>Number of players</h3>
-              <p>Minimum 4 citizens required to convene the square.</p>
+              <h2>Saved Profiles ({profiles.length})</h2>
+              <p>
+                Tap to include players in this game. Unselected profiles stay saved on
+                your device.
+              </p>
             </div>
-            {numericPlayerCount >= 4 && (
-              <span className="balance-pill">
-                ♠ {mafiaPreviewCount} Mafia · ☀ {numericPlayerCount - mafiaPreviewCount} Town
-              </span>
+            {onOpenProfiles && (
+              <button
+                type="button"
+                className="manage-profiles-btn"
+                onClick={() => {
+                  triggerHaptic("tap");
+                  onOpenProfiles();
+                }}
+              >
+                Manage Profiles
+              </button>
             )}
           </div>
 
-          <input
-            type="number"
-            min="4"
-            value={playerCount}
-            onChange={handlePlayerCountChange}
-          />
+          {profiles.length === 0 ? (
+            <div className="settings-empty-profiles">
+              No saved profiles yet. Create profiles to save preferred roles, or add
+              guest players below.
+            </div>
+          ) : (
+            <div className="profile-select-grid">
+              {profiles.map((prof) => {
+                const isSelected = selectedProfileIds.includes(prof.id);
+                const totalPrefs =
+                  (prof.preferredRoles?.civilian?.length ?? 0) +
+                  (prof.preferredRoles?.police?.length ?? 0) +
+                  (prof.preferredRoles?.mafia?.length ?? 0);
+                return (
+                  <button
+                    key={prof.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    className={`profile-select-chip ${isSelected ? "is-selected" : ""}`}
+                    onClick={() => toggleProfile(prof.id)}
+                  >
+                    <div className="profile-chip-main">
+                      <strong>{prof.name}</strong>
+                      <span>{totalPrefs} preferred roles</span>
+                    </div>
+                    <span className="profile-chip-badge">
+                      {isSelected ? "✓ Playing" : "+ Add"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
 
-        {/* Player names */}
-        <section className="settings-section identity-section">
-          <h3>Player roster</h3>
-          <p>Names are saved automatically and carried forward across rounds.</p>
+        {/* Add Guest Player (No Profile) */}
+        <section className="settings-card">
+          <div className="settings-card-header">
+            <div>
+              <h2>Add Guest Player</h2>
+              <p>Players without a profile get a random role in their assigned team.</p>
+            </div>
+          </div>
 
-          <div className="player-names-section">
-            <button
-              type="button"
-              className="names-toggle"
-              onClick={() => setNamesExpanded((expanded) => !expanded)}
-            >
-              <span>Player names ({numericPlayerCount})</span>
-              <span>{namesExpanded ? "▲ Hide" : "▼ Edit names"}</span>
+          <form className="guest-add-form" onSubmit={handleAddGuest}>
+            <input
+              type="text"
+              maxLength={28}
+              placeholder="Enter guest player name..."
+              value={guestInput}
+              onChange={(e) => {
+                setGuestInput(e.target.value);
+                setError("");
+              }}
+            />
+            <button type="submit" className="guest-add-btn">
+              + Add Guest
             </button>
-
-            {namesExpanded && (
-              <div className="player-name-fields">
-                {playerNames.slice(0, Math.max(0, numericPlayerCount)).map((name, index) => (
-                  <label className="player-name-field" key={index}>
-                    <span>Player {index + 1}</span>
-
-                    <input
-                      type="text"
-                      value={name}
-                      maxLength={24}
-                      placeholder={`Player ${index + 1}`}
-                      onChange={(event) =>
-                        handleNameChange(index, event.target.value)
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
+          </form>
         </section>
 
-        {/* Automatic role balance info */}
-        <section className="settings-section balance-note-card">
-          <div className="balance-note-icon">⚖️</div>
-          <div>
-            <h3>Automatic Role Allotment</h3>
-            <p>
-              Roles are assigned automatically based on player count — up to 33%
-              (rounded up) are Mafia roles, and the remaining slots are balanced
-              across Civilian and Police roles.
-            </p>
+        {/* Active Match Roster */}
+        <section className="settings-card">
+          <div className="settings-card-header">
+            <div>
+              <h2>Match Roster ({totalCount} / 4+ min)</h2>
+              <p>
+                {totalCount >= 4
+                  ? `${totalCount - mafiaPreviewCount} Town vs ${mafiaPreviewCount} Mafia`
+                  : `Add ${4 - totalCount} more player${4 - totalCount === 1 ? "" : "s"} to begin.`}
+              </p>
+            </div>
+            <span className="roster-count-pill">{totalCount} Players</span>
           </div>
+
+          {participants.length === 0 ? (
+            <div className="settings-empty-profiles">
+              Select at least 4 profiles or guests above to form a match.
+            </div>
+          ) : (
+            <ul className="active-roster-list">
+              {participants.map((p) => (
+                <li key={p.key} className="active-roster-item">
+                  <div className="active-roster-info">
+                    <strong>{p.name}</strong>
+                    <span className={p.profileId ? "badge-profile" : "badge-guest"}>
+                      {p.profileId ? "Profile · Preferred Roles" : "Guest · Random Role"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="active-roster-remove"
+                    aria-label={`Remove ${p.name}`}
+                    onClick={() =>
+                      p.profileId
+                        ? toggleProfile(p.profileId)
+                        : removeGuest(p.guestIndex)
+                    }
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {error && <div className="settings-error">{error}</div>}
 
-        <button className="settings-continue" onClick={handleContinue}>
-          Proceed to Town Rules →
+        <button type="button" className="settings-continue" onClick={handleContinue}>
+          Continue to Rules &amp; Role Assignment →
         </button>
       </div>
     </main>

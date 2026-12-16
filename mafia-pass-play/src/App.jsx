@@ -4,6 +4,7 @@ import Home from "./screens/Home";
 import Settings from "./screens/Settings";
 import Rules from "./screens/Rules";
 import Roles from "./screens/Roles";
+import Profiles from "./screens/Profiles";
 import RoleReveal from "./screens/RoleReveal";
 import Game from "./screens/Game";
 
@@ -48,7 +49,7 @@ function App() {
 
   const handleRulesContinue = () => {
     const assignedPlayers = roleDistributionService.createPlayers(
-      gameSettings.playerNames
+      gameSettings.participants ?? gameSettings.playerNames
     );
 
     setPlayers(assignedPlayers);
@@ -67,10 +68,18 @@ function App() {
           <Home
             onStart={handleStart}
             onOpenRoles={() => setScreen("roles")}
+            onOpenProfiles={() => setScreen("profiles")}
             onOpenRules={() => {
               setRulesOrigin("home");
               setScreen("rules");
             }}
+          />
+        )}
+
+        {screen === "profiles" && (
+          <Profiles
+            onBack={() => setScreen("home")}
+            onStartGame={handleStart}
           />
         )}
 
@@ -85,6 +94,7 @@ function App() {
           <Settings
             initialSettings={gameSettings}
             onBack={() => setScreen("home")}
+            onOpenProfiles={() => setScreen("profiles")}
             onContinue={handleContinue}
           />
         )}
