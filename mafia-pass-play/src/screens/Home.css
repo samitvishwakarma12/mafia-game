@@ -21,6 +21,17 @@
   height: 100%;
 }
 
+.home-simple-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 80% 18%, rgba(214, 232, 255, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse at 18% 85%, rgba(244, 185, 82, 0.12) 0%, transparent 45%),
+    linear-gradient(180deg, #091121 0%, #101c36 55%, #182949 100%);
+}
+
 .home-vignette {
   position: fixed;
   inset: 0;
@@ -108,6 +119,27 @@
 }
 
 .nav-link-btn:active {
+  transform: scale(0.96);
+}
+
+.nav-settings-btn {
+  background: rgba(244, 185, 82, 0.12);
+  border: 1px solid rgba(244, 185, 82, 0.32);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffd57a;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s, transform 0.12s;
+}
+
+.nav-settings-btn:hover {
+  border-color: rgba(244, 185, 82, 0.65);
+  background: rgba(244, 185, 82, 0.22);
+}
+
+.nav-settings-btn:active {
   transform: scale(0.96);
 }
 

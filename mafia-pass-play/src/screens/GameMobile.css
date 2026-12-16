@@ -1,0 +1,64 @@
+/* =========================================
+   SMALL SCREEN HUD (Mobile <= 780px)
+   ========================================= */
+
+@media (max-width: 780px) {
+  .hud-mobile-switcher {
+    display: flex;
+    gap: 8px;
+  }
+
+  .hud-timeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .hud-timeline-label {
+    display: none;
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .hud-panel {
+    position: static;
+  }
+
+  .hud-grid.mobile-tab-stage .hud-col-left,
+  .hud-grid.mobile-tab-stage .hud-col-right {
+    display: none;
+  }
+
+  .hud-grid.mobile-tab-roster .hud-col-center,
+  .hud-grid.mobile-tab-roster .hud-col-right {
+    display: none;
+  }
+
+  .hud-grid.mobile-tab-chronicle .hud-col-center,
+  .hud-grid.mobile-tab-chronicle .hud-col-left {
+    display: none;
+  }
+
+  .target-list-grid {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .hud-action-dock {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hud-action-dock .game-primary {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .game-phase-pill,
+  .game-status-chips .dead-chip {
+    display: none;
+  }
+}

@@ -1,0 +1,58 @@
+/* =========================================
+   LARGE SCREEN HUD (Desktop & Tablet >= 781px)
+   ========================================= */
+
+@media (min-width: 781px) {
+  .hud-mobile-switcher {
+    display: none;
+  }
+
+  .hud-timeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 280px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .hud-panel {
+    position: sticky;
+    top: 86px;
+  }
+
+  .target-list-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hud-action-dock {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hud-action-dock .game-primary {
+    width: auto;
+    margin-top: 0;
+    padding: 12px 20px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 781px) and (max-width: 1080px) {
+  .hud-grid {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+
+  .hud-col-right {
+    grid-column: 1 / -1;
+  }
+
+  .hud-panel {
+    position: static;
+  }
+}

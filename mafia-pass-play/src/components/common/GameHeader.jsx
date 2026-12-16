@@ -1,5 +1,3 @@
-import HapticsToggle from "./HapticsToggle";
-import MusicToggle from "./MusicToggle";
 import { triggerHaptic } from "../../utils/haptics";
 
 const PHASE_LABELS = {
@@ -20,6 +18,7 @@ export default function GameHeader({
   round,
   aliveCount,
   totalCount,
+  hudStyle = "complex",
   onBack
 }) {
   const eliminatedCount = Math.max(0, (totalCount ?? aliveCount) - aliveCount);
@@ -30,9 +29,11 @@ export default function GameHeader({
         <div className="game-round">
           {isDaytimePhase ? "☀️" : "🌙"} ROUND {round}
         </div>
-        <span className="game-phase-pill">
-          {PHASE_LABELS[phase] ?? phase}
-        </span>
+        {hudStyle === "complex" && (
+          <span className="game-phase-pill">
+            {PHASE_LABELS[phase] ?? phase}
+          </span>
+        )}
       </div>
 
       <div className="game-header-right">
@@ -40,14 +41,12 @@ export default function GameHeader({
           <span className="game-status alive-chip">
             ● {aliveCount} Alive
           </span>
-          {eliminatedCount > 0 && (
+          {hudStyle === "complex" && eliminatedCount > 0 && (
             <span className="game-status dead-chip">
               ✕ {eliminatedCount} Fallen
             </span>
           )}
         </div>
-        <MusicToggle compact />
-        <HapticsToggle compact />
         {onBack && (
           <button
             type="button"
@@ -56,7 +55,7 @@ export default function GameHeader({
               triggerHaptic("tap");
               onBack();
             }}
-            title="Return to game setup"
+            title="Return to player setup"
           >
             Setup
           </button>

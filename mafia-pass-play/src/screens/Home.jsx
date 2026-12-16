@@ -1,17 +1,20 @@
 import { Suspense, lazy, useState } from "react";
 import "./Home.css";
-import HapticsToggle from "../components/common/HapticsToggle";
-import MusicToggle from "../components/common/MusicToggle";
+import PreferencesModal from "../components/home/PreferencesModal";
+import { usePreferences } from "../hooks/usePreferences";
 import { triggerHaptic } from "../utils/haptics";
 
 const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
 
 function Home({ onStart, onOpenRoles, onOpenRules }) {
   const [scenePulse, setScenePulse] = useState(0);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { websiteStyle } = usePreferences();
+  const is3D = websiteStyle === "3d";
 
   const handleStartClick = () => {
     triggerHaptic("confirm");
-    setScenePulse((n) => n + 1);
+    if (is3D) setScenePulse((n) => n + 1);
     onStart();
   };
 
@@ -25,11 +28,20 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
     onOpenRules();
   };
 
+  const handleOpenSettings = () => {
+    triggerHaptic("tap");
+    setSettingsOpen(true);
+  };
+
   return (
-    <main className="home">
-      <Suspense fallback={null}>
-        <Landing3DScene accentPulse={scenePulse} />
-      </Suspense>
+    <main className={`home ${is3D ? "home-style-3d" : "home-style-simple"}`}>
+      {is3D ? (
+        <Suspense fallback={null}>
+          <Landing3DScene accentPulse={scenePulse} />
+        </Suspense>
+      ) : (
+        <div className="home-simple-backdrop" aria-hidden="true" />
+      )}
       <div className="home-vignette" aria-hidden="true" />
 
       <nav className="navbar">
@@ -39,13 +51,18 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
         </div>
 
         <div className="nav-actions">
-          <MusicToggle compact />
-          <HapticsToggle compact />
           <button type="button" className="nav-link-btn" onClick={handleOpenRolesClick}>
             16 Roles
           </button>
           <button type="button" className="nav-link-btn" onClick={handleOpenRulesClick}>
             Rules
+          </button>
+          <button
+            type="button"
+            className="nav-settings-btn"
+            onClick={handleOpenSettings}
+          >
+            ⚙ Settings
           </button>
           <div className="nav-tag">
             <span className="online-dot"></span>
@@ -57,7 +74,7 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
       <section className="hero">
         <div className="hero-centerpiece">
           <div className="eyebrow">
-            INTERACTIVE 3D NOIR · ONE DEVICE
+            {is3D ? "INTERACTIVE 3D NOIR · ONE DEVICE" : "PASS & PLAY · ONE DEVICE"}
           </div>
 
           <h1>
@@ -90,6 +107,13 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
               >
                 Read Game Rules
               </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleOpenSettings}
+              >
+                ⚙ Preferences
+              </button>
             </div>
           </div>
 
@@ -100,7 +124,7 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
             </div>
             <div className="highlight-card">
               <strong>Tactile Haptics</strong>
-              <span>Distinct vibration cues for reveals, votes &amp; eliminations</span>
+              <span>Distinct feedback for reveals, votes &amp; eliminations</span>
             </div>
             <div className="highlight-card">
               <strong>Zero Setup Hassle</strong>
@@ -141,8 +165,10 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
 
       <footer className="footer">
         <span>MAFIA. © 2026</span>
-        <span>3D PASS &amp; PLAY EDITION · HAPTICS READY</span>
+        <span>LOCAL PASS &amp; PLAY EDITION</span>
       </footer>
+
+      <PreferencesModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </main>
   );
 }

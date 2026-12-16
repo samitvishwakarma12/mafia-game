@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import "./Game.css";
+import "./GameDesktop.css";
+import "./GameMobile.css";
 import { useGameController } from "../hooks/useGameController";
+import { usePreferences } from "../hooks/usePreferences";
 import { playMusicTheme } from "../utils/music";
 import { triggerHaptic } from "../utils/haptics";
 
@@ -22,6 +25,7 @@ import GameOver from "../components/gameplay/GameOver";
 
 function Game({ settings: _settings, initialPlayers, onBack }) {
   const game = useGameController(initialPlayers);
+  const { hudStyle } = usePreferences();
   const [mobileHudTab, setMobileHudTab] = useState("stage");
 
   const isDaytimePhase = [
@@ -205,76 +209,85 @@ function Game({ settings: _settings, initialPlayers, onBack }) {
   }
 
   return (
-    <main className={`game-page ${isDaytimePhase ? "daytime-page-bg" : ""}`}>
+    <main className={`game-page ${isDaytimePhase ? "daytime-page-bg" : ""} hud-mode-${hudStyle}`}>
       <GameHeader
         isDaytimePhase={isDaytimePhase}
         phase={game.phase}
         round={game.round}
         aliveCount={game.alivePlayers.length}
         totalCount={game.players.length}
+        hudStyle={hudStyle}
         onBack={onBack}
       />
 
-      <div className="hud-shell">
-        <PhaseTimeline phase={game.phase} />
-
-        <div className="hud-mobile-switcher" role="tablist" aria-label="HUD View">
-          {[
-            { id: "stage", label: "Active Turn" },
-            { id: "roster", label: `Roster (${game.alivePlayers.length})` },
-            { id: "chronicle", label: `Chronicle (${game.chronicle.length})` }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={mobileHudTab === tab.id}
-              className={`hud-mobile-tab ${mobileHudTab === tab.id ? "active" : ""}`}
-              onClick={() => {
-                triggerHaptic("tap");
-                setMobileHudTab(tab.id);
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {hudStyle === "simple" ? (
+        <div className="game-container">
+          <div key={game.phase} className="game-phase-screen">
+            {phaseContent}
+          </div>
         </div>
+      ) : (
+        <div className="hud-shell">
+          <PhaseTimeline phase={game.phase} />
 
-        <div className={`hud-grid mobile-tab-${mobileHudTab}`}>
-          <div className="hud-col-left">
-            <RosterPanel
-              players={game.players}
-              canQuickSelect={canQuickSelect}
-              eligibleIds={eligibleIds}
-              selectedTarget={game.selectedTarget}
-              currentActorId={
-                game.phase === "action"
-                  ? game.currentActionPlayer?.id
-                  : game.phase === "vote"
-                  ? game.currentVoter?.id
-                  : null
-              }
-              onQuickSelect={handleQuickSelect}
-            />
+          <div className="hud-mobile-switcher" role="tablist" aria-label="HUD View">
+            {[
+              { id: "stage", label: "Active Turn" },
+              { id: "roster", label: `Roster (${game.alivePlayers.length})` },
+              { id: "chronicle", label: `Chronicle (${game.chronicle.length})` }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={mobileHudTab === tab.id}
+                className={`hud-mobile-tab ${mobileHudTab === tab.id ? "active" : ""}`}
+                onClick={() => {
+                  triggerHaptic("tap");
+                  setMobileHudTab(tab.id);
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          <section className="hud-col-center">
-            <div key={game.phase} className="game-phase-screen">
-              {phaseContent}
+          <div className={`hud-grid mobile-tab-${mobileHudTab}`}>
+            <div className="hud-col-left">
+              <RosterPanel
+                players={game.players}
+                canQuickSelect={canQuickSelect}
+                eligibleIds={eligibleIds}
+                selectedTarget={game.selectedTarget}
+                currentActorId={
+                  game.phase === "action"
+                    ? game.currentActionPlayer?.id
+                    : game.phase === "vote"
+                    ? game.currentVoter?.id
+                    : null
+                }
+                onQuickSelect={handleQuickSelect}
+              />
             </div>
-          </section>
 
-          <div className="hud-col-right">
-            <ChroniclePanel
-              chronicle={game.chronicle}
-              phase={game.phase}
-              round={game.round}
-              turnProgress={turnProgress}
-              timeLeft={game.timeLeft}
-            />
+            <section className="hud-col-center">
+              <div key={game.phase} className="game-phase-screen">
+                {phaseContent}
+              </div>
+            </section>
+
+            <div className="hud-col-right">
+              <ChroniclePanel
+                chronicle={game.chronicle}
+                phase={game.phase}
+                round={game.round}
+                turnProgress={turnProgress}
+                timeLeft={game.timeLeft}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </main>
   );
 }

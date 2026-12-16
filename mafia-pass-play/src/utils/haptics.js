@@ -1,4 +1,5 @@
 const HAPTICS_STORAGE_KEY = "mafia_haptics_enabled";
+const VIBRATION_STORAGE_KEY = "mafia_vibration_enabled";
 
 export const HAPTIC_PATTERNS = {
   tap: 10,
@@ -52,6 +53,43 @@ export function setHapticsEnabled(enabled) {
     typeof navigator !== "undefined" &&
     typeof navigator.vibrate === "function"
   ) {
+    try {
+      navigator.vibrate(0);
+    } catch {
+      // Ignore vibration errors
+    }
+  }
+
+  return next;
+}
+
+export function getVibrationEnabled() {
+  try {
+    const raw = localStorage.getItem(VIBRATION_STORAGE_KEY);
+    if (raw === null) return true;
+    return raw === "true";
+  } catch {
+    return true;
+  }
+}
+
+export function setVibrationEnabled(enabled) {
+  const next = Boolean(enabled);
+  try {
+    localStorage.setItem(VIBRATION_STORAGE_KEY, String(next));
+  } catch {
+    // Ignore storage access errors
+  }
+
+  listeners.forEach((listener) => listener(getHapticsEnabled()));
+
+  if (next && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(20);
+    } catch {
+      // Ignore vibration errors
+    }
+  } else if (!next && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
     try {
       navigator.vibrate(0);
     } catch {
@@ -162,7 +200,9 @@ function triggerVisualImpulse(type) {
 }
 
 export function triggerHaptic(type = "tap") {
-  if (!getHapticsEnabled()) {
+  const hapticsOn = getHapticsEnabled();
+  const vibrationOn = getVibrationEnabled();
+  if (!hapticsOn && !vibrationOn) {
     return false;
   }
 
@@ -170,6 +210,7 @@ export function triggerHaptic(type = "tap") {
   let vibrated = false;
 
   if (
+    vibrationOn &&
     typeof navigator !== "undefined" &&
     typeof navigator.vibrate === "function"
   ) {
@@ -180,9 +221,11 @@ export function triggerHaptic(type = "tap") {
     }
   }
 
-  // Always provide laptop-friendly tactile audio impulse + subtle visual feedback
-  triggerTactileAudio(type);
-  triggerVisualImpulse(type);
+  // Tactile audio impulse + visual feedback when haptics are enabled
+  if (hapticsOn) {
+    triggerTactileAudio(type);
+    triggerVisualImpulse(type);
+  }
 
-  return vibrated || true;
+  return vibrated || hapticsOn;
 }

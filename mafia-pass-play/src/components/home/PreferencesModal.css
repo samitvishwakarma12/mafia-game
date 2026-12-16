@@ -1,0 +1,210 @@
+.prefs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  background: rgba(4, 8, 18, 0.72);
+  backdrop-filter: blur(10px);
+  animation: prefsFadeIn 180ms ease-out;
+}
+
+.prefs-panel {
+  width: 100%;
+  background: linear-gradient(160deg, rgba(16, 28, 52, 0.96), rgba(8, 14, 28, 0.98));
+  border: 1px solid rgba(232, 218, 195, 0.18);
+  color: #f5efe6;
+  box-shadow: 0 28px 64px rgba(2, 5, 12, 0.75);
+  display: flex;
+  flex-direction: column;
+}
+
+.prefs-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(232, 218, 195, 0.12);
+}
+
+.prefs-eyebrow {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: #f4b952;
+  margin-bottom: 4px;
+}
+
+.prefs-header h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.25rem;
+}
+
+.prefs-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 218, 195, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.prefs-close-btn:hover {
+  background: rgba(244, 185, 82, 0.16);
+  color: #ffd57a;
+}
+
+.prefs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+}
+
+.prefs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(9, 16, 32, 0.6);
+  border: 1px solid rgba(232, 218, 195, 0.1);
+}
+
+.prefs-info strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #f8f3eb;
+  margin-bottom: 2px;
+}
+
+.prefs-info span {
+  display: block;
+  font-size: 0.76rem;
+  color: #9fb0cc;
+}
+
+.prefs-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(6, 11, 22, 0.85);
+  border: 1px solid rgba(232, 218, 195, 0.14);
+  flex-shrink: 0;
+}
+
+.prefs-seg-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.prefs-seg-btn.is-active {
+  background: linear-gradient(135deg, #ffe094 0%, #f4b952 100%);
+  color: #091121;
+}
+
+.prefs-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(232, 218, 195, 0.12);
+}
+
+.prefs-note {
+  font-size: 0.74rem;
+  color: #8494b0;
+}
+
+.prefs-done-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, #ffe094 0%, #f4b952 100%);
+  color: #091121;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes prefsFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* =========================================
+   LARGE SCREENS: Centered Modal Dialog
+   ========================================= */
+@media (min-width: 769px) {
+  .prefs-backdrop {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .prefs-panel {
+    max-width: 540px;
+    border-radius: 22px;
+    padding: 24px 26px;
+  }
+}
+
+/* =========================================
+   SMALL SCREENS: Bottom Sheet Drawer
+   ========================================= */
+@media (max-width: 768px) {
+  .prefs-backdrop {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .prefs-panel {
+    border-radius: 22px 22px 0 0;
+    padding: 20px 18px 24px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .prefs-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .prefs-segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .prefs-seg-btn {
+    padding: 9px 12px;
+  }
+
+  .prefs-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .prefs-done-btn {
+    width: 100%;
+    padding: 12px;
+  }
+}
