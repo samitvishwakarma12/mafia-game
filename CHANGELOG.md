@@ -4,7 +4,14 @@ All notable changes to **Mafia: Pass & Play** are documented in this file, recon
 
 ---
 
-## [1.7.0] — 2026-12-16
+## [1.8.0] — 2026-12-16
+
+### Changed
+- **Dim Red-Lit Alley & Looming Ground Shadow 3D Scene (`Landing3DScene.jsx`)**: Replaced the zoomed-in card fan with a wide-angle, un-zoomed 3D noir town alleyway dimly lit in red, opening at the far end onto a warm amber-lit town skyline and moon. Added an unseen fedora-and-trenchcoat figure (`colorWrite: false`) casting a long, breathing shadow across the wet cobblestones.
+
+---
+
+## [1.7.0] — 2026-12-16 (`1a5f364`)
 
 ### Changed
 - **Studio-Lit 3D Card Fan & GLSL Shader Backdrop (`Landing3DScene.jsx`)**: Replaced the cluttered low-poly city primitives with a custom GLSL atmospheric noir shader backdrop, studio three-point lighting, soft bokeh dust motes, and a sculpted 3D floating card fan (`MeshPhysicalMaterial` with clearcoat).

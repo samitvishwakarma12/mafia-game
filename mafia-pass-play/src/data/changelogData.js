@@ -1,10 +1,24 @@
 export const CHANGELOG_ENTRIES = [
   {
+    version: "1.8.0",
+    date: "2026-12-16",
+    title: "Dim Red-Lit Alley & Looming Shadow 3D Scene",
+    category: "features",
+    commits: ["HEAD"],
+    summary:
+      "Rebuilt the 3D background as a wide-angle, dimly red-lit town alley with a distant warm-lit town at the end and a looming figure seen only by its ground shadow.",
+    changes: [
+      "Removed all background cards and pulled back the camera for a wide, un-zoomed alley perspective.",
+      "Built flanking brick alley walls, wet cobblestone floor, and a warm amber-lit town skyline at the alley exit.",
+      "Added an invisible fedora-and-trenchcoat figure casting a long, breathing ground shadow under a dim red spotlight."
+    ]
+  },
+  {
     version: "1.7.0",
     date: "2026-12-16",
     title: "Studio-Lit 3D Card Fan & Unified Landing Layout",
     category: "features",
-    commits: ["HEAD"],
+    commits: ["1a5f364"],
     summary:
       "Refined the 3D landing experience with a custom GLSL atmospheric shader, clearcoat 3D card fan, and a cohesive unified page layout.",
     changes: [
