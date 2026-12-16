@@ -129,6 +129,7 @@ npm run build
 
 ---
 
-## 📄 License
+## 📄 License & Changelog
 
-This project is licensed under the **MIT License** — see the [LICENSE](../LICENSE) file for details.
+- **Changelog**: See [CHANGELOG.md](../CHANGELOG.md) or open the in-app **Changelog** page from the landing screen.
+- **License**: Licensed under the **MIT License** — see [LICENSE](../LICENSE) for details.

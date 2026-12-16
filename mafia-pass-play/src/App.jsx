@@ -5,6 +5,7 @@ import Settings from "./screens/Settings";
 import Rules from "./screens/Rules";
 import Roles from "./screens/Roles";
 import Profiles from "./screens/Profiles";
+import Changelog from "./screens/Changelog";
 import RoleReveal from "./screens/RoleReveal";
 import Game from "./screens/Game";
 
@@ -76,10 +77,18 @@ function App() {
             onStart={handleStart}
             onOpenRoles={() => setScreen("roles")}
             onOpenProfiles={() => setScreen("profiles")}
+            onOpenChangelog={() => setScreen("changelog")}
             onOpenRules={() => {
               setRulesOrigin("home");
               setScreen("rules");
             }}
+          />
+        )}
+
+        {screen === "changelog" && (
+          <Changelog
+            onBack={() => setScreen("home")}
+            onStartGame={handleStart}
           />
         )}
 

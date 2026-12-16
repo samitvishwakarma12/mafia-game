@@ -1,0 +1,115 @@
+export const CHANGELOG_ENTRIES = [
+  {
+    version: "1.5.0",
+    date: "2026-12-16",
+    title: "Project & In-App Changelog",
+    category: "docs",
+    commits: ["HEAD"],
+    summary:
+      "Added a maintained CHANGELOG.md generated from git history and an interactive in-app Changelog viewer accessible from the landing page.",
+    changes: [
+      "Created CHANGELOG.md covering every milestone from initial commit (2026-11-09) to present.",
+      "Built the Changelog screen with category filters (All, Features, Architecture, Fixes, Docs)."
+    ]
+  },
+  {
+    version: "1.4.0",
+    date: "2026-12-16",
+    title: "MIT License, README, Error Handling & Audio/Haptic Fixes",
+    category: "fixes",
+    commits: ["d438c15"],
+    summary:
+      "Hardened production error handling, documented the project, added an MIT license, and resolved music and night-haptic bugs.",
+    changes: [
+      "Added MIT LICENSE at repository root and rewrote README.md with complete feature and architecture docs.",
+      "Added React ErrorBoundary and defensive edge-case guards across App, Game, Profiles, and Landing3DScene.",
+      "Removed all haptic cues during secret night actions and private intel screens.",
+      "Fixed music first-gesture unlocking and prevented endgame win jingles from re-firing on subsequent clicks."
+    ]
+  },
+  {
+    version: "1.3.0",
+    date: "2026-12-16",
+    title: "Local Player Profiles & Two-Step Role Assignment",
+    category: "features",
+    commits: ["733f4f1"],
+    summary:
+      "Redesigned player setup around semi-permanent local profiles with preset role preferences and guest player support.",
+    changes: [
+      "Added localStorage-backed Player Profiles manager with preset limits (Civilian: 3, Police: 2, Mafia: 2).",
+      "Updated Game Setup to select active profiles for a match while keeping others saved, plus add Guest players.",
+      "Implemented two-step role distribution: balanced category assignment followed by preferred or random role selection."
+    ]
+  },
+  {
+    version: "1.2.0",
+    date: "2026-12-16",
+    title: "Tactical Noir HUD, Landing-Only Settings & Laptop Haptics",
+    category: "features",
+    commits: ["b6aeb57", "f35fb19"],
+    summary:
+      "Introduced the multi-panel Tactical Noir HUD, centralized Preferences modal on the landing page, and laptop-ready haptics.",
+    changes: [
+      "Built 3-panel Tactical HUD (Phase Timeline, filterable Roster with click-to-target, Public Chronicle) + Simple HUD mode.",
+      "Added 2-column numbered target grids (1–9 hotkeys) and sticky Action Docks in NightAction and Voting.",
+      "Cleanly separated large-screen (GameDesktop.css) and small-screen (GameMobile.css) HUD layouts.",
+      "Added landing-page-only Settings modal for Music, Haptics, Vibration, Website Style (3D/Simple), and HUD Style (Complex/Simple).",
+      "Upgraded haptics with Taptic-style Web Audio micro-impulses and visual micro-shake for laptops without vibration motors."
+    ]
+  },
+  {
+    version: "1.1.0",
+    date: "2026-12-16",
+    title: "3D Noir Landing Page, Procedural Music & Upgraded SVG Assets",
+    category: "features",
+    commits: ["6fe5eab", "b4e042a"],
+    summary:
+      "Transformed the landing page into an interactive Three.js 3D experience, upgraded all 32 role SVGs, and built the Web Audio music engine.",
+    changes: [
+      "Built Three.js Civic Square 3D scene with delta-time damped pointer, touch, scroll, and gyroscope parallax.",
+      "Moved interactive 3D tilt-and-flip dossier cards to the 16 Roles page.",
+      "Created procedural Web Audio music system with Party, Night, Day, Town Win, and Mafia Win themes.",
+      "Regenerated all 32 Noir Art-Deco role SVG icons, upgraded the logo, and added favicon.svg."
+    ]
+  },
+  {
+    version: "1.0.0",
+    date: "2026-11-27",
+    title: "16-Role Expansion & OOP Domain Engine",
+    category: "architecture",
+    commits: ["5e1d365", "1ccbf35"],
+    summary:
+      "Expanded the roster to 16 roles and refactored the game engine into a clean SOLID/DDD object-oriented architecture.",
+    changes: [
+      "Added 12 new roles: Elder, Soldier, Best Friends, Judge, Nurse, Psychic, Politician, Vigilante, Detective, Spy, Hacker, Necromancer.",
+      "Refactored into GameEngine façade, RoleRegistry, polymorphic Role models, and dedicated resolution services."
+    ]
+  },
+  {
+    version: "0.2.0",
+    date: "2026-11-11",
+    title: "Civic Square Art & Role Icon Integration",
+    category: "features",
+    commits: ["8addf9c", "efeb350", "664db53", "95b243e"],
+    summary:
+      "Added Day and Night Civic Square backgrounds, Mafia logo, and SVG role icons across Settings, Role Reveal, and Night Actions.",
+    changes: [
+      "Added Civic Square Day and Night background artwork.",
+      "Integrated role symbol and personified icons into setup, reveal, and night action screens."
+    ]
+  },
+  {
+    version: "0.1.0",
+    date: "2026-11-09",
+    title: "Initial Pass & Play Mafia Release",
+    category: "architecture",
+    commits: ["d841c3a", "d32b94a", "9428319", "f38d2a3", "7aed3bf", "2aa52fb"],
+    summary:
+      "Bootstrapped the React + Vite pass-and-play Mafia game, modularized gameplay components, and refined early UI transitions.",
+    changes: [
+      "Created core screens: Home, Settings, Rules, RoleReveal, and Game loop.",
+      "Modularized gameplay into useGameController hook and reusable phase components.",
+      "Added smooth screen transitions, typography polish, and early bug fixes."
+    ]
+  }
+];
