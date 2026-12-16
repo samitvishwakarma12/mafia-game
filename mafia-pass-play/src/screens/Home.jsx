@@ -1,26 +1,13 @@
 import { Suspense, lazy, useState } from "react";
 import "./Home.css";
-import TiltRoleCard from "../components/home/TiltRoleCard";
-
-const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
 import HapticsToggle from "../components/common/HapticsToggle";
-import { roleRegistry } from "../game/registry/RoleRegistry";
-import { ROLE_ASSETS } from "../game/roleAssets";
+import MusicToggle from "../components/common/MusicToggle";
 import { triggerHaptic } from "../utils/haptics";
 
-const SHOWCASE_ROLE_IDS = [
-  "mafia",
-  "detective",
-  "doctor",
-  "hacker",
-  "judge",
-  "psychic"
-];
+const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
 
 function Home({ onStart, onOpenRoles, onOpenRules }) {
   const [scenePulse, setScenePulse] = useState(0);
-
-  const showcaseRoles = SHOWCASE_ROLE_IDS.map((id) => roleRegistry.get(id)).filter(Boolean);
 
   const handleStartClick = () => {
     triggerHaptic("confirm");
@@ -52,6 +39,7 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
         </div>
 
         <div className="nav-actions">
+          <MusicToggle compact />
           <HapticsToggle compact />
           <button type="button" className="nav-link-btn" onClick={handleOpenRolesClick}>
             16 Roles
@@ -119,29 +107,6 @@ function Home({ onStart, onOpenRoles, onOpenRules }) {
               <span>Player roster saved automatically between rounds</span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="showcase-section" aria-label="Interactive 3D Role Deck">
-        <div className="showcase-header">
-          <span className="showcase-eyebrow">INTERACTIVE 3D DOSSIER</span>
-          <h2>Inspect the Syndicate &amp; Town</h2>
-          <p>
-            Move your pointer to tilt each card in 3D space, or tap any card to flip
-            its secret night dossier.
-          </p>
-        </div>
-
-        <div className="showcase-grid">
-          {showcaseRoles.map((role) => (
-            <TiltRoleCard
-              key={role.id}
-              role={role}
-              portrait={ROLE_ASSETS[role.id]?.personified}
-              symbol={ROLE_ASSETS[role.id]?.symbol}
-              teamLabel={role.team === "mafia" ? "Mafia" : "Town"}
-            />
-          ))}
         </div>
       </section>
 

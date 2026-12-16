@@ -8,6 +8,7 @@ import RoleReveal from "./screens/RoleReveal";
 import Game from "./screens/Game";
 
 import { roleDistributionService } from "./game/services/RoleDistributionService";
+import { playMusicTheme } from "./utils/music";
 import nightBg from "./assets/background/Civic Square_Night.png";
 import dayBg from "./assets/background/Civic Square_ Day.png";
 
@@ -18,6 +19,14 @@ function App() {
   const [rulesOrigin, setRulesOrigin] = useState("home");
   const [gameSettings, setGameSettings] = useState(null);
   const [players, setPlayers] = useState([]);
+
+  useEffect(() => {
+    if (screen === "reveal") {
+      playMusicTheme("night");
+    } else if (screen !== "game") {
+      playMusicTheme("party");
+    }
+  }, [screen]);
 
   useEffect(() => {
     [nightBg, dayBg].forEach((src) => {

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { triggerHaptic } from "../../utils/haptics";
 
-function TiltRoleCard({ role, portrait, symbol, teamLabel }) {
+function TiltRoleCard({ role, portrait, symbol, teamLabel, categoryLabel }) {
   const cardRef = useRef(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
   const [flipped, setFlipped] = useState(false);
@@ -56,7 +56,12 @@ function TiltRoleCard({ role, portrait, symbol, teamLabel }) {
         <div className="tilt-card-face tilt-card-front">
           <div className="tilt-card-sheen" />
           <div className="tilt-card-top">
-            <span className={`tilt-team-pill ${role.team}`}>{teamLabel}</span>
+            <div className="tilt-card-badges">
+              <span className={`tilt-team-pill ${role.team}`}>{teamLabel}</span>
+              {categoryLabel && (
+                <span className="tilt-category-pill">{categoryLabel}</span>
+              )}
+            </div>
             {symbol && <img src={symbol} alt="" className="tilt-symbol-mini" />}
           </div>
           <div className="tilt-portrait-wrap">
@@ -70,7 +75,12 @@ function TiltRoleCard({ role, portrait, symbol, teamLabel }) {
 
         <div className="tilt-card-face tilt-card-back">
           <div className="tilt-card-sheen" />
-          <span className={`tilt-team-pill ${role.team}`}>{role.name}</span>
+          <div className="tilt-card-top">
+            <span className={`tilt-team-pill ${role.team}`}>{role.name}</span>
+            {categoryLabel && (
+              <span className="tilt-category-pill">{categoryLabel}</span>
+            )}
+          </div>
           <p className="tilt-back-desc">{role.description}</p>
           <div className="tilt-back-ability">
             <span>{role.action ? "NIGHT ABILITY" : "PASSIVE TRAIT"}</span>

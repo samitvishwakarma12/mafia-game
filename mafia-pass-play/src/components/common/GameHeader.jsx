@@ -1,4 +1,5 @@
 import HapticsToggle from "./HapticsToggle";
+import MusicToggle from "./MusicToggle";
 
 export default function GameHeader({
   isDaytimePhase,
@@ -12,6 +13,7 @@ export default function GameHeader({
       </div>
 
       <div className="game-header-right">
+        <MusicToggle compact />
         <HapticsToggle compact />
         <div className="game-status">
           👥 {aliveCount} alive

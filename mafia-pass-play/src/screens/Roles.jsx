@@ -3,6 +3,7 @@ import "./Roles.css";
 import { roleRegistry } from "../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../game/roleAssets";
 import { triggerHaptic } from "../utils/haptics";
+import TiltRoleCard from "../components/home/TiltRoleCard";
 
 const CATEGORIES = [
   { id: "all", label: "All Roles (16)" },
@@ -48,10 +49,11 @@ function Roles({ onBack, onStart }) {
         </div>
 
         <div className="roles-heading">
-          <span className="roles-eyebrow">ROLE DIRECTORY</span>
+          <span className="roles-eyebrow">INTERACTIVE 3D DOSSIER</span>
           <h1>All 16 Game Roles</h1>
           <p>
-            Review each role&apos;s team, category, and night or passive ability.
+            Move your pointer to tilt each 3D card, or tap any card to flip and
+            inspect its secret night or passive ability.
           </p>
         </div>
 
@@ -75,48 +77,25 @@ function Roles({ onBack, onStart }) {
           ))}
         </div>
 
-        <div className="roles-card-grid">
+        <div className="roles-dossier-grid">
           {visibleRoles.map(role => {
-            const symbol = ROLE_ASSETS[role.id]?.symbol;
+            const assets = ROLE_ASSETS[role.id];
+            const categoryLabel =
+              role.category === "police"
+                ? "Police & Law"
+                : role.category === "mafia"
+                ? "Mafia"
+                : "Civilian";
+
             return (
-              <article key={role.id} className={`role-info-card ${role.team}`}>
-                <div className="role-info-header">
-                  <div className={`role-info-icon ${role.team}`}>
-                    {symbol ? (
-                      <img src={symbol} alt={role.name} />
-                    ) : (
-                      <span>{role.icon}</span>
-                    )}
-                  </div>
-
-                  <div className="role-info-titles">
-                    <h2>{role.name}</h2>
-                    <div className="role-info-badges">
-                      <span className={`team-tag ${role.team}`}>
-                        {role.team === "mafia" ? "Mafia" : "Town"}
-                      </span>
-                      <span className="category-tag">
-                        {role.category === "police"
-                          ? "Police & Law"
-                          : role.category === "mafia"
-                          ? "Mafia"
-                          : "Civilian"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="role-info-desc">{role.description}</p>
-
-                <div className="role-info-ability">
-                  <span>{role.action ? "NIGHT ABILITY" : "PASSIVE"}</span>
-                  <p>
-                    {role.action
-                      ? role.action.description
-                      : "Active automatically without a night target."}
-                  </p>
-                </div>
-              </article>
+              <TiltRoleCard
+                key={role.id}
+                role={role}
+                portrait={assets?.personified}
+                symbol={assets?.symbol}
+                teamLabel={role.team === "mafia" ? "Mafia" : "Town"}
+                categoryLabel={categoryLabel}
+              />
             );
           })}
         </div>

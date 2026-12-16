@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import "./Game.css";
 import { useGameController } from "../hooks/useGameController";
+import { playMusicTheme } from "../utils/music";
 
 import GameHeader from "../components/common/GameHeader";
 import ActionHandoff from "../components/gameplay/ActionHandoff";
@@ -23,6 +25,16 @@ function Game({ settings, initialPlayers, onBack }) {
     "vote-summary",
     "game-over"
   ].includes(game.phase);
+
+  useEffect(() => {
+    if (game.phase === "game-over") {
+      playMusicTheme(game.winner === "town" ? "win-town" : "win-mafia");
+    } else if (isDaytimePhase) {
+      playMusicTheme("day");
+    } else {
+      playMusicTheme("night");
+    }
+  }, [game.phase, game.winner, isDaytimePhase]);
 
   let phaseContent = null;
 

@@ -447,18 +447,38 @@ function Landing3DScene({ accentPulse = 0 }) {
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Interactive state
+    // Interactive state with delta-time exponential damping
     const targetPointer = { x: 0, y: 0 };
     const currentPointer = { x: 0, y: 0 };
-    let scrollProgress = 0;
+    let targetScroll = 0;
+    let smoothScroll = 0;
     let lastPulseSeen = pulseRef.current;
     let pulseBoost = 0;
 
+    const damp = (curr, target, lambda, dt) =>
+      curr + (target - curr) * (1 - Math.exp(-lambda * dt));
+
+    const updatePointer = (clientX, clientY) => {
+      const nx = (clientX / window.innerWidth) * 2 - 1;
+      const ny = -(clientY / window.innerHeight) * 2 + 1;
+      targetPointer.x = Math.max(-1, Math.min(1, nx));
+      targetPointer.y = Math.max(-1, Math.min(1, ny));
+    };
+
     const onPointerMove = (e) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetPointer.x = nx;
-      targetPointer.y = ny;
+      updatePointer(e.clientX, e.clientY);
+    };
+
+    const onTouchMove = (e) => {
+      if (e.touches?.[0]) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
+    const onDeviceOrientation = (e) => {
+      if (e.gamma === null || e.beta === null) return;
+      targetPointer.x = Math.max(-1, Math.min(1, e.gamma / 30));
+      targetPointer.y = Math.max(-1, Math.min(1, (e.beta - 35) / 30));
     };
 
     const onScroll = () => {
@@ -466,7 +486,7 @@ function Landing3DScene({ accentPulse = 0 }) {
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     };
 
     const onResize = () => {
@@ -478,6 +498,8 @@ function Landing3DScene({ accentPulse = 0 }) {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     onScroll();
@@ -487,31 +509,42 @@ function Landing3DScene({ accentPulse = 0 }) {
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
 
       if (pulseRef.current !== lastPulseSeen) {
         lastPulseSeen = pulseRef.current;
         pulseBoost = 1;
       }
-      pulseBoost *= 0.92;
+      pulseBoost = damp(pulseBoost, 0, 5, dt);
 
       const motionScale = prefersReducedMotion ? 0.15 : 1;
 
-      currentPointer.x += (targetPointer.x - currentPointer.x) * 0.05;
-      currentPointer.y += (targetPointer.y - currentPointer.y) * 0.05;
+      currentPointer.x = damp(currentPointer.x, targetPointer.x, 7.5, dt);
+      currentPointer.y = damp(currentPointer.y, targetPointer.y, 7.5, dt);
+      smoothScroll = damp(smoothScroll, targetScroll, 6.0, dt);
 
       // Camera parallax + scroll dolly
-      camera.position.x = currentPointer.x * 1.65;
+      camera.position.x = currentPointer.x * 2.4;
       camera.position.y =
-        3.5 + currentPointer.y * 0.85 - scrollProgress * 1.4;
-      camera.position.z = 13.5 - scrollProgress * 3.8;
-      camera.lookAt(0, 0.35 - scrollProgress * 0.6, 0);
+        3.4 + currentPointer.y * 1.1 - smoothScroll * 1.4;
+      camera.position.z = 13.2 - smoothScroll * 3.4;
+      camera.lookAt(
+        currentPointer.x * 0.45,
+        0.35 + currentPointer.y * 0.25 - smoothScroll * 0.55,
+        0
+      );
 
-      // Centerpiece rotation
-      centerpiece.rotation.y = elapsed * 0.28 * motionScale + pulseBoost * 0.4;
+      // Responsive centerpiece & card ring tilt
+      centerpiece.rotation.y = elapsed * 0.28 * motionScale + currentPointer.x * 0.35 + pulseBoost * 0.4;
+      centerpiece.rotation.z = -currentPointer.x * 0.06;
+      centerpiece.rotation.x = currentPointer.y * 0.05;
       orbMesh.rotation.y = -elapsed * 0.8 * motionScale;
       orbMesh.position.y = 1.62 + Math.sin(elapsed * 2.1) * 0.08 * motionScale;
       haloMesh.rotation.z = elapsed * 0.4 * motionScale;
+
+      cardGroup.rotation.y = currentPointer.x * 0.14;
+      cardGroup.rotation.x = currentPointer.y * 0.07;
 
       // Orbiting cards
       cardMeshes.forEach((card) => {
@@ -520,19 +553,19 @@ function Landing3DScene({ accentPulse = 0 }) {
         card.position.x = Math.cos(a) * radius;
         card.position.z = Math.sin(a) * radius;
         card.position.y =
-          0.55 + Math.sin(elapsed * 1.4 + bobOffset) * 0.28 * motionScale;
-        card.lookAt(camera.position.x * 0.35, card.position.y, camera.position.z);
+          0.55 + Math.sin(elapsed * 1.4 + bobOffset) * 0.26 * motionScale;
+        card.lookAt(camera.position.x * 0.4, card.position.y, camera.position.z);
       });
 
       // Drift particles upward
       const posAttr = particleGeo.getAttribute("position");
       for (let i = 0; i < particleCount; i++) {
-        let py = posAttr.getY(i) + 0.009 * motionScale;
+        let py = posAttr.getY(i) + 0.55 * dt * motionScale;
         if (py > 9.5) py = -1.5;
         posAttr.setY(i, py);
       }
       posAttr.needsUpdate = true;
-      particles.rotation.y = elapsed * 0.02 * motionScale;
+      particles.rotation.y = elapsed * 0.02 * motionScale + currentPointer.x * 0.06;
 
       goldRim.intensity = 24 + pulseBoost * 18;
 
@@ -544,6 +577,8 @@ function Landing3DScene({ accentPulse = 0 }) {
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("deviceorientation", onDeviceOrientation);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       disposables.forEach((item) => item.dispose?.());
