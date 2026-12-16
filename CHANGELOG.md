@@ -4,7 +4,14 @@ All notable changes to **Mafia: Pass & Play** are documented in this file, recon
 
 ---
 
-## [1.8.0] — 2026-12-16
+## [1.9.0] — 2026-12-16
+
+### Changed
+- **High-Resolution Graphical 3D Alley (`Alley_3D_Noir.jpg`, `Landing3DScene.jsx`)**: Replaced low-poly procedural alley geometry with a bespoke 16:9 high-resolution painted noir illustration rendered on a 3D depth-curved tunnel mesh with custom GLSL shaders for wet cobblestone puddle shimmer, flickering red lantern aura, and multi-plane 3D rain & mist parallax.
+
+---
+
+## [1.8.0] — 2026-12-16 (`3b6c811`)
 
 ### Changed
 - **Dim Red-Lit Alley & Looming Ground Shadow 3D Scene (`Landing3DScene.jsx`)**: Replaced the zoomed-in card fan with a wide-angle, un-zoomed 3D noir town alleyway dimly lit in red, opening at the far end onto a warm amber-lit town skyline and moon. Added an unseen fedora-and-trenchcoat figure (`colorWrite: false`) casting a long, breathing shadow across the wet cobblestones.

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import alleyArtUrl from "../../assets/background/Alley_3D_Noir.jpg";
 
 function createMistTexture() {
   const canvas = document.createElement("canvas");
@@ -7,39 +8,12 @@ function createMistTexture() {
   canvas.height = 64;
   const ctx = canvas.getContext("2d");
   const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255, 220, 210, 0.45)");
-  grad.addColorStop(0.45, "rgba(220, 60, 70, 0.14)");
+  grad.addColorStop(0, "rgba(255, 225, 215, 0.55)");
+  grad.addColorStop(0.45, "rgba(225, 45, 65, 0.16)");
   grad.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createCobbleNormalMap() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#1a1822";
-  ctx.fillRect(0, 0, 256, 256);
-
-  // Subtle wet cobblestone grid
-  for (let row = 0; row < 16; row++) {
-    const offset = (row % 2) * 16;
-    for (let col = -1; col < 9; col++) {
-      const x = col * 32 + offset + 2;
-      const y = row * 16 + 2;
-      const shade = 28 + ((row * 7 + col * 13) % 18);
-      ctx.fillStyle = `rgb(${shade}, ${shade - 2}, ${shade + 6})`;
-      ctx.fillRect(x, y, 28, 12);
-    }
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 18);
   tex.needsUpdate = true;
   return tex;
 }
@@ -76,21 +50,17 @@ function Landing3DScene({ accentPulse = 0 }) {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
     const onContextLost = (e) => e.preventDefault();
     renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x06050b);
-    scene.fog = new THREE.FogExp2(0x08060e, 0.038);
+    scene.background = new THREE.Color(0x05040a);
 
-    // Wide, un-zoomed perspective looking down the alley toward the distant town
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
-    camera.position.set(0.55, 2.05, 11.2);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
+    camera.position.set(0, 0, 10);
 
     const disposables = [];
     const track = (obj) => {
@@ -98,281 +68,106 @@ function Landing3DScene({ accentPulse = 0 }) {
       return obj;
     };
 
-    // =========================================
-    // 1. ALLEY GROUND (Wet Cobblestones receiving shadows)
-    // =========================================
-    const cobbleTex = track(createCobbleNormalMap());
-    const groundGeo = track(new THREE.PlaneGeometry(46, 58));
-    const groundMat = track(
-      new THREE.MeshStandardMaterial({
-        map: cobbleTex,
-        color: 0x262230,
-        roughness: 0.34,
-        metalness: 0.42
-      })
-    );
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set(0, 0, -10);
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // Load high-resolution 16:9 noir alley artwork
+    const textureLoader = new THREE.TextureLoader();
+    const alleyTexture = track(textureLoader.load(alleyArtUrl));
+    alleyTexture.colorSpace = THREE.SRGBColorSpace;
+    alleyTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    alleyTexture.magFilter = THREE.LinearFilter;
+    alleyTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-    // =========================================
-    // 2. ALLEY WALLS & ARCHITECTURAL SILHOUETTES
-    // =========================================
-    const wallMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x15131c,
-        roughness: 0.88,
-        metalness: 0.1
-      })
-    );
-    const trimMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x0d0c12,
-        roughness: 0.75,
-        metalness: 0.2
-      })
-    );
+    // 3D Depth-Curved Alley Mesh + Custom GLSL Volumetric Red Glow & Wet Puddle Shader
+    const alleyGeo = track(new THREE.PlaneGeometry(16, 9, 64, 40));
+    const alleyMat = track(
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: alleyTexture },
+          uTime: { value: 0 },
+          uPointer: { value: new THREE.Vector2(0, 0) },
+          uScroll: { value: 0 },
+          uPulse: { value: 0 }
+        },
+        vertexShader: `
+          uniform vec2 uPointer;
+          uniform float uScroll;
+          varying vec2 vUv;
 
-    const buildAlleySide = (sideSign) => {
-      const group = new THREE.Group();
-      const xBase = sideSign * 4.4;
+          void main() {
+            vUv = uv;
+            vec3 pos = position;
 
-      // 3 stepped building blocks forming the alley corridor (from z=10 to z=-10)
-      const segments = [
-        { z: 6.0, len: 8.5, h: 9.5, w: 3.2 },
-        { z: -2.2, len: 7.5, h: 11.2, w: 3.4 },
-        { z: -9.0, len: 5.8, h: 8.4, w: 3.0 }
-      ];
+            // Recess the center vanishing point (distant town) deeper in Z
+            // while bringing left/right walls & foreground floor closer for true 3D tunnel parallax
+            vec2 centered = uv - vec2(0.5, 0.54);
+            float radial = length(centered);
+            float tunnelDepth = exp(-radial * radial * 5.5) * 2.6;
+            pos.z -= tunnelDepth;
 
-      segments.forEach((seg, idx) => {
-        const bMesh = new THREE.Mesh(
-          track(new THREE.BoxGeometry(seg.w, seg.h, seg.len)),
-          wallMat
-        );
-        bMesh.position.set(xBase + sideSign * (seg.w / 2), seg.h / 2, seg.z);
-        bMesh.castShadow = true;
-        bMesh.receiveShadow = true;
-        group.add(bMesh);
+            // Subtle ground forward slope in the lower foreground
+            float fg = smoothstep(0.45, 0.0, uv.y);
+            pos.z += fg * 0.75;
 
-        // Cornice ledge near roofline
-        const ledge = new THREE.Mesh(
-          track(new THREE.BoxGeometry(seg.w + 0.3, 0.28, seg.len + 0.15)),
-          trimMat
-        );
-        ledge.position.set(xBase + sideSign * (seg.w / 2), seg.h - 0.3, seg.z);
-        group.add(ledge);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uMap;
+          uniform float uTime;
+          uniform vec2 uPointer;
+          uniform float uScroll;
+          uniform float uPulse;
+          varying vec2 vUv;
 
-        // Balcony / fire-escape overhang
-        if (idx < 2) {
-          const balcony = new THREE.Mesh(
-            track(new THREE.BoxGeometry(0.95, 0.14, 2.8)),
-            trimMat
-          );
-          balcony.position.set(xBase - sideSign * 0.4, 4.4 + idx * 1.4, seg.z);
-          balcony.castShadow = true;
-          group.add(balcony);
-        }
-      });
+          void main() {
+            // Subtle depth-based UV parallax
+            vec2 centered = vUv - vec2(0.5, 0.54);
+            float depthMask = exp(-dot(centered, centered) * 4.5);
+            vec2 parallaxUv = vUv + uPointer * (0.014 * (1.0 - depthMask));
 
-      // Alleyway crates/barrel silhouettes near the wall
-      const crate = new THREE.Mesh(
-        track(new THREE.BoxGeometry(0.95, 0.9, 0.95)),
-        trimMat
-      );
-      crate.position.set(xBase - sideSign * 0.55, 0.45, sideSign > 0 ? 1.8 : -4.2);
-      crate.rotation.y = sideSign * 0.22;
-      crate.castShadow = true;
-      crate.receiveShadow = true;
-      group.add(crate);
+            // Gentle wet-cobblestone ripple shimmer in the lower alley floor
+            float floorMask = smoothstep(0.42, 0.05, vUv.y);
+            float ripple = sin(vUv.y * 95.0 - uTime * 2.2) * cos(vUv.x * 45.0 + uTime * 1.1);
+            parallaxUv.x += ripple * 0.0008 * floorMask;
 
-      return group;
-    };
+            vec4 tex = texture2D(uMap, clamp(parallaxUv, 0.002, 0.998));
+            vec3 col = tex.rgb;
 
-    scene.add(buildAlleySide(-1));
-    scene.add(buildAlleySide(1));
+            // Subtle flickering dim red alley light pulse on the left wall & wet puddles
+            float flicker = 0.94 + 0.06 * sin(uTime * 4.7) + 0.03 * sin(uTime * 11.3);
+            vec2 redSource = vec2(0.22, 0.48);
+            float redAura = exp(-distance(vUv, redSource) * 3.2);
+            col += vec3(0.42, 0.03, 0.07) * redAura * (0.22 * flicker + uPulse * 0.25);
 
-    // =========================================
-    // 3. DISTANT TOWN VISIBLE AT THE END OF THE ALLEY
-    // =========================================
-    const townGroup = new THREE.Group();
-    const townBuildingMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x10182b,
-        roughness: 0.75,
-        metalness: 0.25
-      })
-    );
-    const warmWindowMat = track(
-      new THREE.MeshBasicMaterial({ color: 0xf4b952, transparent: true, opacity: 0.75 })
-    );
-    const coolWindowMat = track(
-      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.4 })
-    );
+            // Soft vignette for crisp UI legibility
+            float vig = smoothstep(1.05, 0.35, length(vUv - 0.5) * 1.35);
+            col *= mix(0.72, 1.0, vig);
 
-    const townTowers = [
-      { x: -4.2, z: -20, w: 3.4, h: 11, d: 3.2, warm: true },
-      { x: -0.6, z: -24, w: 3.8, h: 15.5, d: 3.4, warm: true, spire: true },
-      { x: 3.5, z: -21, w: 3.6, h: 10.5, d: 3.0, warm: false },
-      { x: 1.6, z: -17.5, w: 2.6, h: 7.5, d: 2.6, warm: true }
-    ];
-
-    townTowers.forEach((t, idx) => {
-      const mesh = new THREE.Mesh(
-        track(new THREE.BoxGeometry(t.w, t.h, t.d)),
-        townBuildingMat
-      );
-      mesh.position.set(t.x, t.h / 2, t.z);
-      townGroup.add(mesh);
-
-      if (t.spire) {
-        const spire = new THREE.Mesh(
-          track(new THREE.ConeGeometry(1.1, 3.6, 4)),
-          townBuildingMat
-        );
-        spire.position.set(t.x, t.h + 1.8, t.z);
-        spire.rotation.y = Math.PI / 4;
-        townGroup.add(spire);
-      }
-
-      // Lit town windows visible down the alley
-      for (let w = 0; w < 3; w++) {
-        const win = new THREE.Mesh(
-          track(new THREE.PlaneGeometry(0.45, 0.75)),
-          t.warm ? warmWindowMat : coolWindowMat
-        );
-        win.position.set(
-          t.x + (w - 1) * 0.85,
-          3.2 + (idx % 2) * 1.4 + (w % 2) * 1.2,
-          t.z + t.d / 2 + 0.04
-        );
-        townGroup.add(win);
-      }
-    });
-
-    // Warm Town Streetlamp at the alley exit
-    const townLampLight = new THREE.PointLight(0xf4b952, 24, 18, 1.5);
-    townLampLight.position.set(1.2, 4.2, -14.5);
-    scene.add(townLampLight);
-
-    const townLampBulb = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.18, 12, 12)),
-      track(new THREE.MeshBasicMaterial({ color: 0xffe29a }))
-    );
-    townLampBulb.position.copy(townLampLight.position);
-    townGroup.add(townLampBulb);
-
-    const townPole = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.05, 0.08, 4.2, 8)),
-      trimMat
-    );
-    townPole.position.set(1.2, 2.1, -14.5);
-    townGroup.add(townPole);
-
-    // Moon above the distant town
-    const moon = new THREE.Mesh(
-      track(new THREE.SphereGeometry(2.4, 28, 28)),
-      track(new THREE.MeshBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.72 }))
-    );
-    moon.position.set(-2.5, 13.5, -42);
-    townGroup.add(moon);
-
-    scene.add(townGroup);
-
-    // =========================================
-    // 4. DIM RED ALLEY LIGHTING
-    // =========================================
-    const ambient = new THREE.AmbientLight(0x281a2e, 0.55);
-    scene.add(ambient);
-
-    // Dim red wall sconce inside the alley
-    const redAlleyLight = new THREE.PointLight(0xe11d48, 18, 17, 1.5);
-    redAlleyLight.position.set(-4.05, 3.6, -1.5);
-    scene.add(redAlleyLight);
-
-    const redFixture = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.15, 12, 12)),
-      track(new THREE.MeshBasicMaterial({ color: 0xff3b5c }))
-    );
-    redFixture.position.copy(redAlleyLight.position);
-    scene.add(redFixture);
-
-    // Secondary soft red bounce near foreground
-    const redForegroundLight = new THREE.PointLight(0xb91c1c, 10, 14, 1.6);
-    redForegroundLight.position.set(3.8, 2.8, 4.5);
-    scene.add(redForegroundLight);
-
-    // =========================================
-    // 5. LOOMING SHADOWY FIGURE (SEEN BY GROUND SHADOW ONLY)
-    // =========================================
-    // Positioned to the right-foreground, invisible to color buffer (colorWrite: false),
-    // while casting a long, unmistakable fedora-and-trenchcoat shadow across the red-lit alley floor!
-    const shadowCasterMat = track(
-      new THREE.MeshBasicMaterial({
-        colorWrite: false,
-        depthWrite: false
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
       })
     );
 
-    const figureGroup = new THREE.Group();
-    // Place figure on the right side near the foreground
-    figureGroup.position.set(3.1, 0, 5.4);
-    figureGroup.rotation.y = -0.75;
+    const alleyMesh = new THREE.Mesh(alleyGeo, alleyMat);
+    scene.add(alleyMesh);
 
-    const addShadowPart = (geo, x, y, z) => {
-      const m = new THREE.Mesh(track(geo), shadowCasterMat);
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      figureGroup.add(m);
-      return m;
-    };
-
-    // Trenchcoat torso & legs
-    addShadowPart(new THREE.CylinderGeometry(0.32, 0.52, 1.35, 14), 0, 0.68, 0);
-    // Broad coat shoulders
-    addShadowPart(new THREE.BoxGeometry(0.92, 0.34, 0.36), 0, 1.36, 0);
-    // Head
-    addShadowPart(new THREE.SphereGeometry(0.21, 14, 14), 0, 1.72, 0);
-    // Fedora brim & crown
-    addShadowPart(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 18), 0, 1.85, 0);
-    addShadowPart(new THREE.CylinderGeometry(0.2, 0.24, 0.24, 16), 0, 1.97, 0);
-
-    scene.add(figureGroup);
-
-    // Dedicated SpotLight behind the invisible figure, projecting its long looming shadow
-    // diagonally across the red-lit alley floor toward the center-left!
-    const shadowSpot = new THREE.SpotLight(0xff4d6d, 38, 22, Math.PI * 0.28, 0.65, 1.3);
-    shadowSpot.position.set(5.4, 2.5, 7.6);
-    shadowSpot.target.position.set(-0.8, 0, 0.5);
-    shadowSpot.castShadow = true;
-    shadowSpot.shadow.mapSize.width = 1024;
-    shadowSpot.shadow.mapSize.height = 1024;
-    shadowSpot.shadow.camera.near = 0.5;
-    shadowSpot.shadow.camera.far = 22;
-    shadowSpot.shadow.bias = -0.0005;
-    scene.add(shadowSpot);
-    scene.add(shadowSpot.target);
-
-    // =========================================
-    // 6. SUBTLE DRIFTING ALLEY MIST MOTES
-    // =========================================
-    const mistCount = 90;
+    // Multi-plane 3D Alley Mist Motes
+    const mistCount = 85;
     const mistPos = new Float32Array(mistCount * 3);
     for (let i = 0; i < mistCount; i++) {
-      mistPos[i * 3] = (Math.random() - 0.5) * 8;
-      mistPos[i * 3 + 1] = Math.random() * 4.5 + 0.2;
-      mistPos[i * 3 + 2] = Math.random() * 20 - 12;
+      mistPos[i * 3] = (Math.random() - 0.5) * 16;
+      mistPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+      mistPos[i * 3 + 2] = Math.random() * 4.5 + 0.8;
     }
     const mistGeo = track(new THREE.BufferGeometry());
     mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPos, 3));
     const mistTex = track(createMistTexture());
     const mistMat = track(
       new THREE.PointsMaterial({
-        size: 0.35,
+        size: 0.32,
         map: mistTex,
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.42,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       })
@@ -380,7 +175,50 @@ function Landing3DScene({ accentPulse = 0 }) {
     const mist = new THREE.Points(mistGeo, mistMat);
     scene.add(mist);
 
-    // Smooth Pointer & Scroll Damping
+    // Subtle 3D Falling Noir Rain Streaks
+    const rainCount = 140;
+    const rainPos = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPos[i * 3] = (Math.random() - 0.5) * 18;
+      rainPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      rainPos[i * 3 + 2] = Math.random() * 5 + 1.2;
+    }
+    const rainGeo = track(new THREE.BufferGeometry());
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    const rainMat = track(
+      new THREE.PointsMaterial({
+        color: 0xdbeafe,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false
+      })
+    );
+    const rain = new THREE.Points(rainGeo, rainMat);
+    scene.add(rain);
+
+    // Fit alley plane to cover viewport cleanly without over-zooming
+    const updateCoverScale = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+
+      const dist = camera.position.z;
+      const vFov = THREE.MathUtils.degToRad(camera.fov);
+      const visibleHeight = 2 * Math.tan(vFov / 2) * dist;
+      const visibleWidth = visibleHeight * camera.aspect;
+
+      const planeW = 16;
+      const planeH = 9;
+      const scale = Math.max(visibleWidth / planeW, visibleHeight / planeH) * 1.09;
+      alleyMesh.scale.set(scale, scale, 1);
+    };
+
+    updateCoverScale();
+
+    // Smooth Damping State
     const targetPointer = { x: 0, y: 0 };
     const currentPointer = { x: 0, y: 0 };
     let targetScroll = 0;
@@ -404,18 +242,11 @@ function Landing3DScene({ accentPulse = 0 }) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     };
-    const onResize = () => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", updateCoverScale);
     onScroll();
 
     const clock = new THREE.Clock();
@@ -437,32 +268,36 @@ function Landing3DScene({ accentPulse = 0 }) {
       currentPointer.y = damp(currentPointer.y, targetPointer.y, 5.5, dt);
       smoothScroll = damp(smoothScroll, targetScroll, 4.8, dt);
 
-      // Composed camera: un-zoomed wide alley perspective that slowly creeps deeper on scroll
-      camera.position.x = 0.55 + currentPointer.x * 0.55;
-      camera.position.y = 2.05 + currentPointer.y * 0.35 - smoothScroll * 0.25;
-      camera.position.z = 11.2 - smoothScroll * 3.2;
-      camera.lookAt(
-        currentPointer.x * 0.35,
-        1.15 + currentPointer.y * 0.25,
-        -12
-      );
+      alleyMat.uniforms.uTime.value = elapsed * motionScale;
+      alleyMat.uniforms.uPointer.value.set(currentPointer.x, currentPointer.y);
+      alleyMat.uniforms.uScroll.value = smoothScroll;
+      alleyMat.uniforms.uPulse.value = pulseBoost;
 
-      // Subtle looming shadow breath & eerie red light flicker
-      figureGroup.rotation.z = Math.sin(elapsed * 0.9 * motionScale) * 0.035;
-      figureGroup.position.x = 3.1 + Math.sin(elapsed * 0.55 * motionScale) * 0.06;
+      // Subtle 3D camera parallax + gentle scroll creep down the alley
+      camera.position.x = currentPointer.x * 0.28;
+      camera.position.y = currentPointer.y * 0.18;
+      camera.position.z = 10.0 - smoothScroll * 0.75;
+      camera.lookAt(currentPointer.x * 0.12, currentPointer.y * 0.08, 0);
 
-      const redFlicker = 1 + Math.sin(elapsed * 5.2) * 0.04 + Math.sin(elapsed * 13.7) * 0.025;
-      redAlleyLight.intensity = 18 * redFlicker + pulseBoost * 8;
-      shadowSpot.intensity = 38 + pulseBoost * 14;
-
-      // Drift mist motes gently
+      // Drift mist & rain in 3D foreground space
       const mAttr = mistGeo.getAttribute("position");
       for (let i = 0; i < mistCount; i++) {
-        let mz = mAttr.getZ(i) + 0.35 * dt * motionScale;
-        if (mz > 8) mz = -12;
-        mAttr.setZ(i, mz);
+        let mx = mAttr.getX(i) + 0.18 * dt * motionScale;
+        if (mx > 8) mx = -8;
+        mAttr.setX(i, mx);
       }
       mAttr.needsUpdate = true;
+
+      const rAttr = rainGeo.getAttribute("position");
+      for (let i = 0; i < rainCount; i++) {
+        let ry = rAttr.getY(i) - 4.2 * dt * motionScale;
+        let rx = rAttr.getX(i) - 0.55 * dt * motionScale;
+        if (ry < -5) ry = 5;
+        if (rx < -9) rx = 9;
+        rAttr.setY(i, ry);
+        rAttr.setX(i, rx);
+      }
+      rAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
     };
@@ -474,7 +309,7 @@ function Landing3DScene({ accentPulse = 0 }) {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", updateCoverScale);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       disposables.forEach((item) => item.dispose?.());
       renderer.dispose();

@@ -1,10 +1,24 @@
 export const CHANGELOG_ENTRIES = [
   {
+    version: "1.9.0",
+    date: "2026-12-16",
+    title: "High-Resolution Graphical 3D Noir Alley",
+    category: "features",
+    commits: ["HEAD"],
+    summary:
+      "Upgraded the 3D background to a high-resolution graphical noir alley illustration paired with a 3D depth-curved tunnel shader, wet cobblestone shimmer, and foreground 3D rain & mist.",
+    changes: [
+      "Generated high-resolution 16:9 Alley_3D_Noir.jpg featuring weathered brick walls, fire escapes, red lantern reflections, distant warm-lit town, and a looming diagonal ground shadow.",
+      "Built a custom GLSL 3D tunnel-depth vertex & fragment shader with wet puddle ripples, flickering red glow, and pointer/scroll parallax.",
+      "Layered real-time 3D mist motes and falling rain streaks in foreground WebGL space."
+    ]
+  },
+  {
     version: "1.8.0",
     date: "2026-12-16",
     title: "Dim Red-Lit Alley & Looming Shadow 3D Scene",
     category: "features",
-    commits: ["HEAD"],
+    commits: ["3b6c811"],
     summary:
       "Rebuilt the 3D background as a wide-angle, dimly red-lit town alley with a distant warm-lit town at the end and a looming figure seen only by its ground shadow.",
     changes: [
