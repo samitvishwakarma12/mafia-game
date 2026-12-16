@@ -1,23 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Spy">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mafia Spy">
   <title>Spy (personified)</title>
-  <defs><clipPath id="spyp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#EFE8EC"/>
-  <g clip-path="url(#spyp-clip)">
-    <!-- sleek tuxedo -->
-    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#1C1820"/>
-    <path d="M110 150 L146 150 L128 194 Z" fill="#fff"/>
-    <!-- black bow tie -->
-    <polygon points="120,154 128,158 120,162" fill="#1C1820"/>
-    <polygon points="136,154 128,158 136,162" fill="#1C1820"/>
-    <circle cx="128" cy="158" r="2" fill="#fff"/>
-    <!-- neck + head -->
-    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-    <!-- sleek black hair -->
-    <path d="M96 90 C96 60 112 50 128 50 C144 50 160 60 160 90 Q128 76 96 90 Z" fill="#1C1820"/>
-    <!-- dark sunglasses -->
-    <rect x="100" y="88" width="24" height="14" rx="3" fill="#1C1820"/>
-    <rect x="132" y="88" width="24" height="14" rx="3" fill="#1C1820"/>
-    <line x1="124" y1="92" x2="132" y2="92" stroke="#1C1820" stroke-width="3"/>
+  <defs>
+    <radialGradient id="spy-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#241326"/>
+      <stop offset="100%" stop-color="#080b14"/>
+    </radialGradient>
+    <radialGradient id="spy-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spy-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#f43f5e" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="spy-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="spy-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .spy-p-float { animation: spy-p-float 3.8s ease-in-out infinite; }
+    @keyframes spy-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#spy-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#spy-p-glow)"/>
+  <g clip-path="url(#spy-p-clip)">
+    
+      <g class="spy-p-float">
+        <path d="M36 272 C40 194 76 154 128 150 C180 154 216 194 220 272 Z" fill="#1b1826"/>
+        <path d="M74 176 L104 134 L128 192 L152 134 L182 176 L160 218 L128 232 L96 218 Z" fill="#2c253b" stroke="#fb7185" stroke-opacity="0.3" stroke-width="1.2"/>
+        <rect x="116" y="116" width="24" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="94" r="30" fill="#dba980"/>
+        <path d="M98 92 C98 68 112 58 128 58 C144 58 158 68 158 92 L150 76 L106 76 Z" fill="#14111d"/>
+        <rect x="98" y="82" width="60" height="16" rx="8" fill="#090a12" opacity="0.88"/>
+        <circle cx="141" cy="90" r="6" fill="none" stroke="#fb7185" stroke-width="2"/>
+        <circle cx="141" cy="90" r="2.2" fill="#fda4af"/>
+        <path d="M90 76 C94 46 110 38 128 38 C146 38 162 46 166 76 Z" fill="#181424"/>
+        <ellipse cx="128" cy="76" rx="52" ry="9" fill="#100d18"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#spy-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#fb7185" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

@@ -1,9 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nurse Heart and Syringe">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nurse Care Heart">
   <title>Nurse (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#E8F6F3"/>
-  <!-- medical heart -->
-  <path d="M82 106 C66 82 90 56 112 78 L128 94 L144 78 C166 56 190 82 174 106 L128 156 Z" fill="#38A99B"/>
-  <!-- medical cross inside heart -->
-  <rect x="122" y="96" width="12" height="34" rx="3" fill="#fff"/>
-  <rect x="111" y="107" width="34" height="12" rx="3" fill="#fff"/>
+  <defs>
+    <radialGradient id="nurse-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#132e35"/>
+      <stop offset="100%" stop-color="#070f1a"/>
+    </radialGradient>
+    <radialGradient id="nurse-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nurse-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="nurse-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="nurse-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .nurse-s-float { animation: nurse-s-float 3.8s ease-in-out infinite; }
+    @keyframes nurse-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#nurse-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#nurse-s-glow)"/>
+  <g clip-path="url(#nurse-s-clip)">
+    
+      <g class="nurse-s-float">
+        <path d="M128 184 C128 184 68 144 68 104 C68 82 86 68 106 68 C118 68 128 78 128 78 C128 78 138 68 150 68 C170 68 188 82 188 104 C188 144 128 184 128 184 Z" fill="#0d9488" stroke="#5eead4" stroke-width="3"/>
+        <rect x="122" y="96" width="12" height="40" rx="3" fill="#f0fdfa"/>
+        <rect x="108" y="110" width="40" height="12" rx="3" fill="#f0fdfa"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#nurse-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#5eead4" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

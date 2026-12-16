@@ -1,3 +1,5 @@
+import { triggerHaptic } from "../../utils/haptics";
+
 export default function NightSummary({
   nightResult,
   aliveCount,
@@ -9,13 +11,13 @@ export default function NightSummary({
   return (
     <section className="game-layout daytime-layout">
       <span className="game-eyebrow daytime-eyebrow">
-        {hasEliminations ? "🩸 BLOODY NIGHT" : "☀️ SILENT MORNING"}
+        {hasEliminations ? "🌙 NIGHT REPORT" : "☀️ MORNING REPORT"}
       </span>
 
       <h1 className="daytime-heading">
         {hasEliminations
-          ? "Tragedy struck under the cover of darkness..."
-          : "The morning sun rises over the town..."}
+          ? "Night Eliminations"
+          : "No Eliminations Last Night"}
       </h1>
 
       {hasEliminations ? (
@@ -26,21 +28,21 @@ export default function NightSummary({
               key={player.id}
             >
               <h2>💀 {player.name}</h2>
-              <p>Was found eliminated this morning.</p>
-              <strong>{aliveCount} Players remaining</strong>
+              <p>Eliminated during the night.</p>
+              <strong>{aliveCount} players remaining</strong>
             </div>
           ))}
         </div>
       ) : (
         <div className="no-elimination daytime-box">
-          🕊️ Peaceful Morning! No one was eliminated last night.
+          No players were eliminated last night.
         </div>
       )}
 
       {nightResult?.savedPlayerName && (
         <div className="doctor-save-banner daytime-banner">
-          🏥 <strong>Miraculous Save:</strong> Protection intervened to save{" "}
-          <strong>{nightResult.savedPlayerName}</strong> from being eliminated!
+          🏥 <strong>Protected:</strong>{" "}
+          <strong>{nightResult.savedPlayerName}</strong> survived an attack last night.
         </div>
       )}
 
@@ -54,7 +56,13 @@ export default function NightSummary({
         </div>
       )}
 
-      <button className="game-primary daytime-btn" onClick={onContinue}>
+      <button
+        className="game-primary daytime-btn"
+        onClick={() => {
+          triggerHaptic("tap");
+          onContinue();
+        }}
+      >
         Start Discussion 🗣️
       </button>
     </section>

@@ -1,23 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
 .game-page {
   min-height: 100vh;
-  padding-bottom: 40px;
-  /* NIGHT BACKGROUND: Lighter dark gradient overlay so the moonlit square is clearly visible */
-  background: linear-gradient(rgba(13, 11, 20, 0.45), rgba(13, 11, 20, 0.65)), 
-              url('../assets/background/Civic Square_Night.png') no-repeat center center fixed;
+  padding-bottom: 48px;
+  /* DARKER NIGHT BACKGROUND: Deep midnight vignette over the moonlit Civic Square */
+  background:
+    linear-gradient(180deg, rgba(6, 10, 22, 0.72) 0%, rgba(7, 12, 26, 0.86) 100%),
+    url('../assets/background/Civic Square_Night.png') no-repeat center center fixed;
   background-size: cover;
-  color: #f8f5ff;
-  transition: background 0.5s ease;
+  color: #f5efe6;
+  transition: background 0.5s ease, color 0.3s ease;
 }
 
-/* DAYTIME PAGE BACKGROUND OVERRIDE: Bright, warm sunlight letting the daytime plaza art shine */
+/* DAYTIME PAGE BACKGROUND OVERRIDE: Bright, sunlit Civic Square */
 .game-page.daytime-page-bg {
-  background: linear-gradient(rgba(255, 243, 199, 0.2), rgba(251, 191, 36, 0.25)), 
-              url('../assets/background/Civic Square_ Day.png') no-repeat center center fixed !important;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.22) 0%, rgba(244, 185, 82, 0.24) 100%),
+    url('../assets/background/Civic Square_ Day.png') no-repeat center center fixed !important;
   background-size: cover !important;
   color: #1e293b !important;
 }
+
+/* =========================================
+   NAVBAR
+========================================= */
 
 .game-navbar {
   height: 70px;
@@ -25,236 +29,598 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(13, 11, 20, 0.65);
-  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(232, 218, 195, 0.14);
+  background: rgba(7, 12, 26, 0.78);
+  backdrop-filter: blur(14px);
   position: sticky;
   top: 0;
   z-index: 10;
+  transition: background-color 280ms ease, border-color 280ms ease;
 }
 
 .game-round {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 1.5px;
-  color: #f7bc55;
-  background: rgba(247, 188, 85, 0.15);
-  padding: 6px 12px;
-  border-radius: 20px;
+  color: #ffd57a;
+  background: rgba(244, 185, 82, 0.14);
+  border: 1px solid rgba(244, 185, 82, 0.28);
+  padding: 6px 13px;
+  border-radius: 999px;
 }
 
 .game-status {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #d1cbdc;
+  color: #cbd5e8;
 }
 
 .game-container {
-  width: min(520px, 92%);
-  margin: 30px auto 0;
+  width: min(560px, 92%);
+  margin: 40px auto 0;
+  box-sizing: border-box;
 }
 
-/* Base Party Cards (Nighttime Glassmorphism UI) */
-.handoff-card, .game-over {
-  background: rgba(26, 21, 41, 0.82);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(247, 188, 85, 0.3);
-  border-radius: 20px;
-  padding: 30px 22px;
-  text-align: center;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-  animation: partyPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+.game-phase-screen {
+  width: 100%;
+  animation: phaseEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 12%;
+  will-change: opacity, transform;
 }
 
-/* Serious Action Cards (Deep Glassmorphic Midnight UI) */
-.action-card, .private-result {
-  background: rgba(12, 10, 18, 0.88);
-  backdrop-filter: blur(14px);
-  border: 2px solid rgba(239, 68, 68, 0.35);
-  border-radius: 20px;
-  padding: 30px 22px;
+/* =========================================
+   NIGHT CARDS (Midnight Civic Glassmorphism)
+========================================= */
+
+.handoff-card,
+.game-over {
+  background: linear-gradient(155deg, rgba(16, 27, 50, 0.88), rgba(8, 14, 28, 0.93));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 232, 184, 0.24);
+  border-radius: 22px;
+  padding: 32px 24px;
   text-align: center;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
-  animation: seriousFadeIn 0.3s ease-out both;
+  box-shadow:
+    0 24px 56px rgba(3, 6, 14, 0.68),
+    0 0 28px rgba(244, 185, 82, 0.08),
+    inset 0 1px 0 rgba(255, 245, 224, 0.12);
+  animation: phaseEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.action-card,
+.private-result {
+  background: linear-gradient(155deg, rgba(13, 22, 42, 0.91), rgba(7, 12, 25, 0.95));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(232, 218, 195, 0.2);
+  border-radius: 22px;
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow:
+    0 26px 60px rgba(2, 5, 12, 0.75),
+    inset 0 1px 0 rgba(255, 245, 224, 0.1);
+  animation: phaseEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .game-eyebrow {
-  font-size: 0.7rem;
+  display: inline-block;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #f7bc55;
+  color: #ffd57a;
   text-transform: uppercase;
+}
+
+.handoff-card h1,
+.action-card h3,
+.private-result h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  color: #f8f3eb;
+}
+
+.handoff-card p,
+.private-result p {
+  color: #b5c0d4;
+  line-height: 1.55;
 }
 
 .handoff-player {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 1.8rem;
   font-weight: 700;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 12px;
-  border-radius: 12px;
-  margin: 15px 0;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: #f8f3eb;
+  background: rgba(9, 16, 31, 0.65);
+  padding: 13px;
+  border-radius: 14px;
+  margin: 16px 0;
+  border: 1px dashed rgba(244, 185, 82, 0.35);
 }
 
 .turn-counter {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #c0bbcc;
-  margin: 15px 0 5px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #a9b5cc;
+  margin: 14px 0 4px;
 }
 
-/* Role Showcase Box */
+/* =========================================
+   ROLE SHOWCASE (NIGHT ACTION)
+========================================= */
+
 .role-display {
   padding: 20px;
-  border-radius: 14px;
-  margin: 15px 0;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  margin: 16px 0;
+  background: rgba(9, 16, 31, 0.55);
+  border: 1px solid rgba(232, 218, 195, 0.14);
 }
 
 .role-display.mafia {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(217, 107, 92, 0.14);
+  border-color: rgba(217, 107, 92, 0.35);
 }
 
 .role-display.town {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(94, 234, 212, 0.1);
+  border-color: rgba(94, 234, 212, 0.3);
 }
 
 .role-display-icon {
-  width: 128px;
-  height: 128px;
+  width: 112px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 8px;
+  margin: 0 auto 10px;
   border-radius: 50%;
   font-size: 2rem;
+  background: rgba(9, 16, 31, 0.5);
+  border: 1px solid rgba(232, 218, 195, 0.14);
   box-sizing: border-box;
 }
 
 .role-svg-portrait-action {
-  width: 104px;
-  height: 104px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
 }
 
 .role-display h1 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.8rem;
+  font-size: 1.75rem;
   margin: 8px 0;
 }
 
-.role-display.mafia h1 { color: #f87171; }
-.role-display.town h1 { color: #60a5fa; }
+.role-display.mafia h1 { color: #fca5a5; }
+.role-display.town h1 { color: #99f6e4; }
+
+.role-display p {
+  color: #cbd5e8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
 
 .teammates {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  padding: 12px;
-  border-radius: 10px;
-  margin-bottom: 15px;
+  background: rgba(217, 107, 92, 0.12);
+  border: 1px solid rgba(217, 107, 92, 0.28);
+  padding: 13px;
+  border-radius: 12px;
+  margin-bottom: 14px;
   text-align: left;
   font-size: 0.85rem;
+  color: #e2e8f0;
 }
 
 .teammates strong {
-  color: #fca5a5;
+  color: #fecaca;
   display: block;
   margin-bottom: 4px;
 }
 
-/* Target Buttons */
+.info-box {
+  background: rgba(16, 28, 54, 0.65);
+  border: 1px solid rgba(232, 218, 195, 0.16);
+  border-radius: 12px;
+  padding: 13px;
+  margin: 12px 0;
+  text-align: left;
+  color: #cbd5e8;
+}
+
+.info-box strong {
+  color: #ffd57a;
+}
+
+.intel-box {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  padding: 13px;
+  margin: 12px 0;
+  text-align: left;
+  color: #bae6fd;
+}
+
+.intel-box strong {
+  color: #7dd3fc;
+}
+
+.hacked-warning {
+  background: rgba(217, 107, 92, 0.18);
+  border: 1px solid rgba(217, 107, 92, 0.45);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  color: #fecaca;
+  font-weight: 600;
+}
+
+.spy-intel-summary {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(232, 218, 195, 0.12);
+}
+
+.spy-intel-summary ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.necro-sub-target {
+  margin-top: 14px;
+  padding: 13px;
+  background: rgba(94, 234, 212, 0.08);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  border-radius: 12px;
+}
+
+/* =========================================
+   TARGET SELECTION & BUTTONS (NIGHT)
+========================================= */
+
 .target-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 200px;
+  max-height: 220px;
   overflow-y: auto;
   margin: 12px 0;
   padding-right: 4px;
 }
 
+.no-targets {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(9, 16, 31, 0.5);
+  border: 1px solid rgba(232, 218, 195, 0.12);
+  color: #a9b5cc;
+  font-size: 0.88rem;
+}
+
 .target-option {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  color: #fff;
+  background: rgba(18, 30, 56, 0.68);
+  border: 1px solid rgba(232, 218, 195, 0.14);
+  border-radius: 11px;
+  color: #f5efe6;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: all 0.18s ease;
 }
 
 .target-option:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(28, 46, 84, 0.82);
+  border-color: rgba(232, 218, 195, 0.3);
 }
 
 .target-option.selected {
-  background: rgba(247, 188, 85, 0.25);
-  border-color: #f7bc55;
-  color: #f7bc55;
+  background: rgba(244, 185, 82, 0.18);
+  border-color: #f4b952;
+  color: #ffd57a;
+  box-shadow: 0 0 16px rgba(244, 185, 82, 0.15);
 }
 
 .target-option.abstain {
   text-align: center;
   font-style: italic;
-  color: #d1cbdc;
-  background: rgba(255, 255, 255, 0.03);
+  color: #b5c0d4;
+  background: rgba(9, 16, 31, 0.45);
 }
 
 .target-option.abstain.selected {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.22);
   border-color: #94a3b8;
   color: #e2e8f0;
 }
 
-/* Primary Action Buttons */
+.action-mode-selector {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid rgba(232, 218, 195, 0.16);
+  border-radius: 10px;
+  background: rgba(9, 16, 31, 0.55);
+  color: #b5c0d4;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.16s;
+}
+
+.mode-btn.active {
+  border-color: #f4b952;
+  background: rgba(244, 185, 82, 0.16);
+  color: #ffd57a;
+}
+
+/* Primary Action Buttons (Night Lantern Gold) */
 .game-primary {
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 16px;
-  border: none;
-  border-radius: 12px;
-  background: #f7bc55;
-  color: #151321;
+  padding: 15px 18px;
+  border: 1px solid rgba(255, 240, 200, 0.5);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffd57a 0%, #f4b952 55%, #e69d35 100%);
+  color: #091121;
   font-weight: 800;
   font-size: 0.95rem;
   letter-spacing: 0.5px;
   cursor: pointer;
-  margin-top: 15px;
-  box-shadow: 0 4px 15px rgba(247, 188, 85, 0.35);
-  transition: transform 0.15s ease, background 0.15s ease;
+  margin-top: 16px;
+  box-shadow:
+    0 0 26px rgba(244, 185, 82, 0.3),
+    0 8px 20px rgba(4, 8, 18, 0.45),
+    inset 0 1px 0 rgba(255, 252, 240, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
   white-space: normal;
   word-break: break-word;
 }
 
 .game-primary:hover {
-  background: #ffd17b;
   transform: translateY(-2px);
+  box-shadow:
+    0 0 34px rgba(244, 185, 82, 0.45),
+    0 12px 24px rgba(4, 8, 18, 0.5),
+    inset 0 1px 0 rgba(255, 252, 240, 0.85);
 }
 
-.game-primary:active {
-  transform: translateY(0);
+.game-primary:active,
+.target-option:active,
+.daytime-target:active,
+.daytime-abstain:active,
+.daytime-btn:active {
+  transform: scale(0.985);
 }
 
-/* Discussion Timer Box */
-.timer-display-box {
-  background: rgba(15, 23, 42, 0.65);
-  border: 2px solid rgba(247, 188, 85, 0.35);
-  border-radius: 16px;
-  padding: 20px;
+/* Private Result Answers */
+.investigation-answer {
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.investigation-answer.danger {
+  background: rgba(217, 107, 92, 0.16);
+  border: 1px solid rgba(217, 107, 92, 0.4);
+  color: #fecaca;
+}
+
+.investigation-answer.safe {
+  background: rgba(94, 234, 212, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  color: #99f6e4;
+}
+
+.investigation-answer.info {
+  background: rgba(244, 185, 82, 0.14);
+  border: 1px solid rgba(244, 185, 82, 0.35);
+  color: #ffd57a;
+}
+
+.game-error {
+  background: rgba(217, 107, 92, 0.18);
+  border: 1px solid rgba(217, 107, 92, 0.45);
+  color: #fecaca;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.no-elimination {
+  background: rgba(9, 16, 31, 0.52);
+  border: 1px solid rgba(232, 218, 195, 0.14);
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: #cbd5e8;
   margin: 15px 0;
+}
+
+/* =========================================
+   DAYTIME VISUAL AESTHETIC (SUNLIT SQUARE)
+========================================= */
+
+.game-page.daytime-page-bg .game-navbar {
+  background: rgba(255, 250, 238, 0.8);
+  border-bottom: 1px solid rgba(226, 210, 180, 0.65);
+  backdrop-filter: blur(14px);
+}
+
+.game-page.daytime-page-bg .game-round {
+  background: rgba(245, 230, 198, 0.85);
+  border-color: rgba(196, 148, 72, 0.35);
+  color: #8f5c18;
+}
+
+.game-page.daytime-page-bg .game-status {
+  color: #47423b;
+  font-weight: 800;
+}
+
+.game-layout.daytime-layout,
+.handoff-card.daytime-layout,
+.game-over.daytime-layout {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 32px;
+  border-radius: 22px;
+  background: rgba(255, 252, 245, 0.88) !important;
+  backdrop-filter: blur(14px);
+  color: #1e293b !important;
+  border: 1px solid rgba(232, 219, 194, 0.85) !important;
+  box-shadow:
+    0 20px 45px rgba(91, 70, 35, 0.2),
+    0 4px 12px rgba(91, 70, 35, 0.08) !important;
+  text-align: left;
+  animation: phaseEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.daytime-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a66b24 !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.daytime-heading {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.65rem, 4vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  color: #1e293b !important;
+  margin: 0 0 12px;
+}
+
+.daytime-desc {
+  color: #47423b !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.elimination-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.daytime-elimination {
+  margin: 8px 0;
+  padding: 18px;
+  background: rgba(255, 245, 243, 0.92) !important;
+  border: 1px solid #f2d5cf !important;
+  border-radius: 14px;
+  color: #8f3933 !important;
+  animation: contentFadeUp 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.daytime-elimination h2 {
+  color: #c34b42 !important;
+  font-size: 1.08rem;
+  margin: 0 0 6px;
+}
+
+.daytime-elimination p {
+  color: #7c4d48 !important;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.daytime-box {
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+  background: rgba(240, 247, 237, 0.92) !important;
+  border: 1px solid #d7e8d0 !important;
+  color: #38613c !important;
+}
+
+.daytime-banner {
+  padding: 16px;
+  border-radius: 12px;
+  margin: 12px 0;
+  background: rgba(240, 247, 237, 0.92) !important;
+  border: 1px solid #d7e8d0 !important;
+  color: #38613c !important;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.night-notifications {
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification-bubble {
+  padding: 11px 14px;
+  background: rgba(248, 244, 233, 0.95);
+  border: 1px solid #e6dac2;
+  border-radius: 10px;
+  color: #473d2c;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.daytime-btn {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: none !important;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #b87728 0%, #995e1a 100%) !important;
+  color: #fff !important;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 18px rgba(166, 107, 36, 0.32) !important;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.daytime-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(166, 107, 36, 0.38) !important;
+}
+
+/* Timer */
+.timer-display-box.daytime-timer-box {
+  padding: 24px;
+  margin: 16px 0;
+  border-radius: 16px;
+  background: rgba(255, 249, 232, 0.92) !important;
+  border: 1px solid #ead9ae !important;
+  color: #76511d !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -262,15 +628,15 @@
 }
 
 .timer-clock-icon {
-  font-size: 2.2rem;
+  font-size: 2.1rem;
   animation: pulseIcon 1.5s infinite ease-in-out;
 }
 
 .timer-countdown {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 3.2rem;
+  font-size: 3.1rem;
   font-weight: 800;
-  color: #f7bc55;
+  color: #a66b24;
   letter-spacing: -1px;
 }
 
@@ -278,7 +644,7 @@
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: #cbd5e1;
+  color: #7c6848;
   font-weight: 700;
 }
 
@@ -289,296 +655,29 @@
   margin-bottom: 10px;
 }
 
-.timer-toggle-btn, .timer-add-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.timer-toggle-btn:hover, .timer-add-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Error & Notifications */
-.game-error {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.5);
-  color: #fca5a5;
-  padding: 10px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-top: 10px;
-}
-
-.elimination-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 15px 0;
-}
-
-.elimination-item {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 14px;
-  border-radius: 12px;
-  text-align: left;
-}
-
-.elimination-item h2 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
-  color: #fca5a5;
-}
-
-.elimination-item p {
-  margin: 0 0 6px;
-  font-size: 0.85rem;
-  color: #d1cbdc;
-}
-
-.no-elimination {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 18px;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  color: #d1cbdc;
-  margin: 15px 0;
-}
-
-.winner-icon {
-  font-size: 4rem;
-  margin-bottom: 10px;
-  animation: bounceWinner 1s infinite alternate;
-}
-
-.final-players {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 180px;
-  overflow-y: auto;
-  margin: 15px 0;
-  text-align: left;
-}
-
-.final-player {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-}
-
-.status-alive { color: #4ade80; font-weight: 700; }
-.status-dead { color: #f87171; font-weight: 700; }
-
-/* Animations */
-@keyframes partyPop {
-  0% { opacity: 0; transform: scale(0.95) translateY(10px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes seriousFadeIn {
-  0% { opacity: 0; transform: scale(0.98); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes pulseIcon {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-
-@keyframes bounceWinner {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-8px); }
-}
-
-@media (max-width: 480px) {
-  .game-navbar { padding: 0 4%; }
-  .handoff-card, .action-card, .game-layout, .private-result, .game-over {
-    padding: 22px 16px;
-  }
-}
-
-/* =========================================
-   DAYTIME VISUAL REFRESH (SUNNY SQUARE GLASSMORPHISM)
-   Morning, discussion, voting and results
-========================================= */
-
-.game-page.daytime-page-bg .game-navbar {
-  background: rgba(255, 250, 237, 0.75);
-  border-bottom: 1px solid rgba(232, 220, 194, 0.6);
-  backdrop-filter: blur(12px);
-}
-
-.game-page.daytime-page-bg .game-round {
-  background: rgba(245, 232, 201, 0.8);
-  color: #95631e;
-}
-
-.game-page.daytime-page-bg .game-status {
-  color: #47423b;
-  font-weight: 800;
-}
-
-.game-container {
-  width: min(560px, 92%);
-  margin: 55px auto 40px;
-  box-sizing: border-box;
-}
-
-.game-layout.daytime-layout,
-.handoff-card.daytime-layout {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 34px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.86) !important;
-  backdrop-filter: blur(14px);
-  color: #292b35 !important;
-  border: 1px solid rgba(234, 223, 201, 0.8) !important;
-  box-shadow: 
-    0 20px 45px rgba(91, 70, 35, 0.2),
-    0 4px 12px rgba(91, 70, 35, 0.08) !important;
-  text-align: left;
-  animation: partyPop 0.35s ease-out both;
-}
-
-.daytime-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #b7791f !important;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 22px;
-}
-
-.daytime-heading {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1.65rem, 4vw, 2.1rem);
-  line-height: 1.2;
-  letter-spacing: -0.8px;
-  color: #1e293b !important;
-  margin: 0 0 14px;
-}
-
-.daytime-desc {
-  color: #47423b !important;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.daytime-elimination {
-  margin: 24px 0 18px;
-  padding: 20px;
-  background: rgba(255, 245, 243, 0.9) !important;
-  border: 1px solid #f2d5cf !important;
-  border-radius: 15px;
-  color: #8f3933 !important;
-}
-
-.daytime-elimination h2 {
-  color: #c34b42 !important;
-  font-size: 1.05rem;
-  margin: 0 0 6px;
-}
-
-.daytime-elimination p {
-  color: #80534e !important;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  margin: 0 0 8px;
-}
-
-.daytime-box {
-  padding: 16px;
-  border-radius: 12px;
-  margin: 16px 0;
-  background: rgba(240, 247, 237, 0.9) !important;
-  border: 1px solid #d7e8d0 !important;
-  color: #38613c !important;
-}
-
-.daytime-banner {
-  padding: 16px;
-  border-radius: 12px;
-  background: rgba(240, 247, 237, 0.9) !important;
-  border: 1px solid #d7e8d0 !important;
-  color: #38613c !important;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.daytime-btn {
-  width: 100%;
-  min-height: 52px;
-  margin-top: 10px;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 12px;
-  background: #a66b24 !important;
-  color: #fff !important;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  box-shadow: 0 6px 16px rgba(166, 107, 36, 0.3) !important;
-  transition: all 0.2s ease;
-}
-
-.daytime-btn:hover {
-  background: #89551b !important;
-  transform: translateY(-2px);
-}
-
-.daytime-timer-box {
-  padding: 24px;
-  border-radius: 16px;
-  background: rgba(255, 249, 232, 0.9) !important;
-  border: 1px solid #ead9ae !important;
-  color: #76511d !important;
-}
-
-.daytime-timer-box .timer-countdown {
-  color: #a66b24;
-}
-
 .daytime-sub-btn {
-  background: rgba(247, 238, 219, 0.9) !important;
+  padding: 9px 14px;
+  background: rgba(247, 238, 219, 0.92) !important;
   color: #76511d !important;
   border: 1px solid #ead9ae !important;
   border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .daytime-sub-btn:hover {
-  background: rgba(239, 225, 193, 0.9) !important;
+  background: rgba(239, 225, 193, 0.95) !important;
 }
 
-/* Daytime voting handoff */
-.voting-handoff {
-  text-align: left;
-}
-
+/* Daytime Voting */
 .daytime-player {
-  background: rgba(250, 245, 233, 0.9) !important;
-  color: #39342d !important;
+  background: rgba(250, 245, 233, 0.92) !important;
+  color: #2f2a22 !important;
   border: 1px solid #e9ddc5 !important;
   border-radius: 13px;
-  margin: 22px 0 14px;
+  margin: 20px 0 12px;
+  text-align: center;
 }
 
 .daytime-counter {
@@ -586,14 +685,13 @@
   text-align: center;
 }
 
-/* Private ballot instructions */
 .voting-instructions {
   display: flex;
   align-items: flex-start;
   gap: 13px;
-  padding: 17px;
-  margin: 22px 0;
-  background: rgba(248, 244, 233, 0.9);
+  padding: 16px;
+  margin: 18px 0;
+  background: rgba(248, 244, 233, 0.92);
   border: 1px solid #e9dfca;
   border-radius: 13px;
   color: #514632;
@@ -607,7 +705,7 @@
 .voting-instructions strong {
   display: block;
   font-size: 0.9rem;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   color: #725322;
 }
 
@@ -618,10 +716,9 @@
   color: #5e5444;
 }
 
-/* Daytime player selection */
 .daytime-target-list {
-  max-height: 320px;
-  margin: 15px 0;
+  max-height: 300px;
+  margin: 14px 0;
   padding-right: 3px;
 }
 
@@ -630,24 +727,25 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 15px 17px;
-  background: rgba(250, 248, 242, 0.9) !important;
+  padding: 14px 16px;
+  background: rgba(250, 248, 242, 0.92) !important;
   border: 1px solid #e8e0d1 !important;
   border-radius: 11px;
   color: #272522 !important;
   font-size: 0.95rem;
   font-weight: 650;
+  cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .daytime-target:hover {
-  background: rgba(245, 238, 223, 0.95) !important;
+  background: rgba(245, 238, 223, 0.96) !important;
   border-color: #d6bd8e !important;
   transform: translateX(2px);
 }
 
 .daytime-target.selected {
-  background: rgba(255, 245, 223, 0.95) !important;
+  background: rgba(255, 245, 223, 0.96) !important;
   border: 1px solid #c18a36 !important;
   color: #875719 !important;
   box-shadow: 0 2px 8px rgba(166, 107, 36, 0.15);
@@ -669,49 +767,121 @@
   background: #a66b24;
 }
 
-/* Abstain option */
 .daytime-abstain {
   width: 100%;
   padding: 13px;
-  background: rgba(244, 241, 233, 0.9) !important;
+  background: rgba(244, 241, 233, 0.92) !important;
   border: 1px dashed #d7cbb5 !important;
   border-radius: 11px;
   color: #5c5448 !important;
   font-size: 0.88rem;
   text-align: center;
-}
-
-.daytime-abstain:hover {
-  background: rgba(238, 232, 220, 0.95) !important;
+  cursor: pointer;
 }
 
 .daytime-abstain.selected {
-  background: rgba(234, 229, 217, 0.95) !important;
+  background: rgba(234, 229, 217, 0.96) !important;
   border: 1px solid #a99b7e !important;
   color: #3f3625 !important;
 }
 
 .game-page.daytime-page-bg .game-error {
-  background: rgba(255, 241, 239, 0.9);
+  background: rgba(255, 241, 239, 0.92);
   border: 1px solid #f2c5bd;
   color: #b33b32;
 }
 
-/* Fix Game Over card daytime styling */
-.game-over.daytime-layout {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 34px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.86) !important;
-  backdrop-filter: blur(14px);
-  color: #292b35 !important;
-  border: 1px solid rgba(234, 223, 201, 0.8) !important;
-  box-shadow:
-    0 20px 45px rgba(91, 70, 35, 0.2),
-    0 4px 12px rgba(91, 70, 35, 0.08) !important;
-  animation: partyPop 0.35s ease-out both;
+/* Hacker Terminal & Badges */
+.hacker-voting-terminal {
+  background: #0d1629;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+  color: #e2e8f0;
+  text-align: left;
+}
+
+.terminal-header {
+  color: #5eead4;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.hacker-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hacker-target-btn {
+  padding: 6px 12px;
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  border-radius: 7px;
+  background: rgba(94, 234, 212, 0.1);
+  color: #99f6e4;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hacker-target-btn.selected {
+  background: #5eead4;
+  color: #091121;
+  border-color: #5eead4;
+}
+
+.hacker-status {
+  display: block;
+  margin-top: 8px;
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.elder-voting-badge,
+.politician-voting-badge {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  margin: 10px 0;
+  text-align: left;
+}
+
+.elder-voting-badge {
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.3);
+  color: #92400e;
+}
+
+.politician-voting-badge {
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #1e40af;
+}
+
+.elder-break-banner {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: rgba(217, 119, 6, 0.15);
+  border-radius: 8px;
+  color: #92400e;
+  font-size: 0.85rem;
+}
+
+.immunity-box {
+  background: rgba(37, 99, 235, 0.1) !important;
+  border: 1px solid rgba(37, 99, 235, 0.28) !important;
+  color: #1e3a8a !important;
+}
+
+/* Game Over */
+.winner-icon {
+  font-size: 3.6rem;
+  margin-bottom: 10px;
+  animation: bounceWinner 1s infinite alternate;
 }
 
 .game-over.daytime-layout h3 {
@@ -720,171 +890,14 @@
   font-family: 'Space Grotesk', sans-serif;
 }
 
-.game-over.daytime-layout .final-player {
-  background: rgba(250, 245, 233, 0.95);
-  border: 1px solid #e9ddc5;
-  color: #292b35;
-}
-
-.game-over.daytime-layout .status-alive {
-  color: #15803d !important;
-}
-
-.game-over.daytime-layout .status-dead {
-  color: #b91c1c !important;
-}
-
-@media (max-width: 600px) {
-  .game-container {
-    width: 92%;
-    margin: 30px auto;
-  }
-
-  .game-layout.daytime-layout,
-  .handoff-card.daytime-layout {
-    padding: 24px 19px;
-    border-radius: 17px;
-  }
-
-  .daytime-heading {
-    font-size: 1.65rem;
-  }
-
-  .daytime-elimination {
-    padding: 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  .voting-instructions {
-    padding: 14px;
-  }
-
-  .daytime-target {
-    padding: 13px;
-  }
-
-  .daytime-target-list {
-    max-height: 280px;
-  }
-}
-
-/* =========================================
-   SMOOTHER PHASE & TOUCH INTERACTIONS
-========================================= */
-
-.game-phase-screen {
-  width: 100%;
-  animation: phaseEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transform-origin: 50% 12%;
-  will-change: opacity, transform;
-}
-
-@keyframes phaseEnter {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-.handoff-card,
-.game-over,
-.game-layout.daytime-layout,
-.handoff-card.daytime-layout {
-  animation-duration: 520ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.action-card,
-.private-result {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.game-page,
-.game-navbar,
-.game-round,
-.game-status,
-.handoff-player,
-.role-display,
-.teammates,
-.timer-display-box,
-.timer-countdown,
-.daytime-elimination,
-.daytime-box,
-.daytime-banner,
-.daytime-timer-box,
-.voting-instructions,
-.vote-selection-indicator,
-.final-player,
-.game-error {
-  transition: background-color 280ms ease, border-color 280ms ease,
-    color 280ms ease, box-shadow 280ms ease, opacity 280ms ease;
-}
-
-.target-option,
-.daytime-target,
-.daytime-abstain,
-.game-primary,
-.daytime-btn,
-.timer-toggle-btn,
-.timer-add-btn,
-.daytime-sub-btn {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: background-color 240ms ease, border-color 240ms ease,
-    color 240ms ease, box-shadow 240ms ease, transform 240ms ease,
-    opacity 240ms ease;
-}
-
-.target-option:active,
-.daytime-target:active,
-.daytime-abstain:active,
-.game-primary:active,
-.daytime-btn:active,
-.timer-toggle-btn:active,
-.timer-add-btn:active,
-.daytime-sub-btn:active {
-  transform: scale(0.985);
-}
-
-.elimination-item,
-.no-elimination,
-.voting-instructions,
-.doctor-save-banner {
-  animation: contentFadeUp 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes contentFadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game-phase-screen,
-  .handoff-card,
-  .game-over,
-  .game-layout.daytime-layout,
-  .handoff-card.daytime-layout,
-  .action-card,
-  .private-result,
-  .elimination-item,
-  .no-elimination,
-  .voting-instructions,
-  .doctor-save-banner {
-    animation: none !important;
-  }
-
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* New Roles & Visual Enhancements */
-.preview-role-svg {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 6px;
-  object-fit: contain;
+.final-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 15px 0;
+  text-align: left;
 }
 
 .final-player {
@@ -892,7 +905,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  background: rgba(250, 245, 233, 0.95);
+  border: 1px solid #e9ddc5;
+  color: #292b35;
 }
 
 .final-player-info {
@@ -919,188 +937,67 @@
   gap: 2px;
 }
 
-.role-badge.town {
-  color: #0d9488;
-  font-weight: 700;
+.role-badge.town { color: #0d9488; font-weight: 700; }
+.role-badge.mafia { color: #e11d48; font-weight: 700; }
+
+.status-alive { color: #15803d; font-weight: 700; }
+.status-dead { color: #b91c1c; font-weight: 700; }
+
+/* Animations */
+@keyframes phaseEnter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.99); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-.role-badge.mafia {
-  color: #e11d48;
-  font-weight: 700;
+@keyframes contentFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.action-mode-selector {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0;
+@keyframes pulseIcon {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
 }
 
-.mode-btn {
-  flex: 1;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #d1cddb;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.15s;
+@keyframes bounceWinner {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
 }
 
-.mode-btn.active {
-  border-color: #a855f7;
-  background: rgba(168, 85, 247, 0.2);
-  color: #f3e8ff;
+@media (max-width: 600px) {
+  .game-container {
+    width: 92%;
+    margin: 26px auto 0;
+  }
+
+  .game-layout.daytime-layout,
+  .handoff-card.daytime-layout,
+  .game-over.daytime-layout {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+
+  .handoff-card,
+  .action-card,
+  .private-result {
+    padding: 24px 18px;
+  }
 }
 
-.hacker-voting-terminal {
-  background: #111827;
-  border: 1px solid #10b981;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 14px 0;
-  color: #f3f4f6;
-  text-align: left;
-}
+@media (prefers-reduced-motion: reduce) {
+  .game-phase-screen,
+  .handoff-card,
+  .game-over,
+  .game-layout.daytime-layout,
+  .handoff-card.daytime-layout,
+  .action-card,
+  .private-result,
+  .daytime-elimination {
+    animation: none !important;
+  }
 
-.terminal-header {
-  color: #10b981;
-  font-size: 0.85rem;
-  font-weight: 800;
-  margin-bottom: 6px;
-  letter-spacing: 0.5px;
-}
-
-.hacker-targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.hacker-target-btn {
-  padding: 6px 12px;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  border-radius: 6px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #a7f3d0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.hacker-target-btn.selected {
-  background: #10b981;
-  color: #064e3b;
-  border-color: #10b981;
-}
-
-.hacker-status {
-  display: block;
-  margin-top: 8px;
-  color: #34d399;
-  font-weight: 700;
-}
-
-.elder-voting-badge,
-.politician-voting-badge {
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  margin: 10px 0;
-  text-align: left;
-}
-
-.elder-voting-badge {
-  background: rgba(217, 119, 6, 0.12);
-  border: 1px solid rgba(217, 119, 6, 0.3);
-  color: #92400e;
-}
-
-.politician-voting-badge {
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.3);
-  color: #1e40af;
-}
-
-.elder-break-banner {
-  margin-top: 8px;
-  padding: 8px 12px;
-  background: rgba(217, 119, 6, 0.15);
-  border-radius: 8px;
-  color: #92400e;
-  font-size: 0.85rem;
-}
-
-.immunity-box {
-  background: rgba(37, 99, 235, 0.1) !important;
-  border: 1px solid rgba(37, 99, 235, 0.3) !important;
-  color: #1e3a8a !important;
-}
-
-.info-box {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 12px;
-  margin: 12px 0;
-  text-align: left;
-}
-
-.intel-box {
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(14, 165, 233, 0.3);
-  border-radius: 10px;
-  padding: 12px;
-  margin: 12px 0;
-  text-align: left;
-  color: #bae6fd;
-}
-
-.hacked-warning {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid #ef4444;
-  border-radius: 10px;
-  padding: 14px;
-  margin: 14px 0;
-  color: #fca5a5;
-  font-weight: 600;
-}
-
-.spy-intel-summary {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.spy-intel-summary ul {
-  margin: 6px 0 0;
-  padding-left: 20px;
-}
-
-.necro-sub-target {
-  margin-top: 14px;
-  padding: 12px;
-  background: rgba(139, 92, 246, 0.1);
-  border: 1px solid rgba(139, 92, 246, 0.3);
-  border-radius: 10px;
-}
-
-.night-notifications {
-  margin: 14px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.notification-bubble {
-  padding: 10px 14px;
-  background: rgba(240, 247, 237, 0.95);
-  border: 1px solid #cce3c4;
-  border-radius: 8px;
-  color: #274e2b;
-  font-size: 0.88rem;
-  font-weight: 600;
-  text-align: left;
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,17 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Best Friends">
   <title>Best Friends (personified)</title>
-  <defs><clipPath id="bf-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#FCE9ED"/>
-  <g clip-path="url(#bf-clip)">
-    <!-- Friend Left -->
-    <path d="M20 270 C20 200 55 160 95 160 C125 160 140 185 145 270 Z" fill="#67809F"/>
-    <circle cx="95" cy="110" r="26" fill="#E3B98F"/>
-    <path d="M72 104 C72 80 84 72 95 72 C108 72 118 80 118 104 Z" fill="#8C5338"/>
-    <!-- Friend Right -->
-    <path d="M115 270 C120 185 135 160 165 160 C205 160 240 200 240 270 Z" fill="#D35F73"/>
-    <circle cx="165" cy="110" r="26" fill="#F1C7A5"/>
-    <path d="M142 104 C142 76 156 68 165 68 C176 68 188 76 188 104 Z" fill="#D6A354"/>
-    <!-- Little shared heart -->
-    <path d="M128 136 C124 130 120 130 118 134 C116 138 120 144 128 150 C136 144 140 138 138 134 C136 130 132 130 128 136 Z" fill="#E2657A"/>
+  <defs>
+    <radialGradient id="bf-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#1a2844"/>
+      <stop offset="100%" stop-color="#080d1a"/>
+    </radialGradient>
+    <radialGradient id="bf-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bf-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="bf-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="bf-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .bf-p-float { animation: bf-p-float 3.8s ease-in-out infinite; }
+    @keyframes bf-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#bf-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#bf-p-glow)"/>
+  <g clip-path="url(#bf-p-clip)">
+    
+      <g class="bf-p-float">
+        <path d="M24 272 C28 206 58 170 96 168 C134 170 156 206 160 272 Z" fill="#1e3a8a"/>
+        <circle cx="94" cy="118" r="25" fill="#dba980"/>
+        <path d="M70 108 C72 86 84 80 94 80 C104 80 116 86 118 108 Z" fill="#312e81"/>
+        <path d="M96 272 C100 206 122 170 160 168 C198 170 228 206 232 272 Z" fill="#b45309"/>
+        <circle cx="162" cy="118" r="25" fill="#c7956d"/>
+        <path d="M138 108 C140 86 152 80 162 80 C172 80 184 86 186 108 Z" fill="#78350f"/>
+        <path d="M128 64 C122 54 108 56 108 68 C108 80 128 92 128 92 C128 92 148 80 148 68 C148 56 134 54 128 64 Z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.5"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#bf-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#93c5fd" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

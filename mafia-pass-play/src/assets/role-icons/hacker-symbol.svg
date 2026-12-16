@@ -1,14 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Hacker Terminal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Hacker Terminal Crest">
   <title>Hacker (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#E0EFF0"/>
-  <!-- Cyber screen -->
-  <rect x="58" y="70" width="140" height="100" rx="10" fill="#15222E" stroke="#253A4D" stroke-width="6"/>
-  <!-- Stand -->
-  <rect x="120" y="170" width="16" height="20" fill="#253A4D"/>
-  <rect x="96" y="190" width="64" height="8" rx="2" fill="#253A4D"/>
-  <!-- Green terminal code prompt >_ -->
-  <text x="76" y="110" font-family="monospace" font-size="24" font-weight="bold" fill="#00E676">&gt;_</text>
-  <rect x="110" y="96" width="12" height="18" fill="#00E676"/>
-  <line x1="76" y1="130" x2="140" y2="130" stroke="#00E676" stroke-width="4" stroke-linecap="round"/>
-  <line x1="76" y1="146" x2="164" y2="146" stroke="#00E676" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <radialGradient id="hacker-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#0e2b27"/>
+      <stop offset="100%" stop-color="#060d14"/>
+    </radialGradient>
+    <radialGradient id="hacker-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hacker-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="hacker-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="hacker-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .hacker-s-float { animation: hacker-s-float 3.8s ease-in-out infinite; }
+    @keyframes hacker-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#hacker-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#hacker-s-glow)"/>
+  <g clip-path="url(#hacker-s-clip)">
+    
+      <g class="hacker-s-float">
+        <rect x="64" y="76" width="128" height="104" rx="14" fill="#07131a" stroke="#34d399" stroke-width="3"/>
+        <path d="M88 112 L108 128 L88 144" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="122" y1="144" x2="164" y2="144" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="84" cy="92" r="3.5" fill="#f43f5e"/>
+        <circle cx="96" cy="92" r="3.5" fill="#f4b952"/>
+        <circle cx="108" cy="92" r="3.5" fill="#34d399"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#hacker-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#34d399" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

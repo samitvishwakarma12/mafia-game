@@ -1,18 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Scales of Justice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Judge Scales of Justice">
   <title>Judge (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#EDEBF4"/>
-  <!-- Scales center pillar -->
-  <line x1="128" y1="52" x2="128" y2="198" stroke="#4A3B66" stroke-width="8" stroke-linecap="round"/>
-  <rect x="98" y="194" width="60" height="14" rx="4" fill="#4A3B66"/>
-  <circle cx="128" cy="52" r="10" fill="#D3A237"/>
-  <!-- Beam -->
-  <line x1="68" y1="84" x2="188" y2="84" stroke="#D3A237" stroke-width="6" stroke-linecap="round"/>
-  <!-- Left Pan -->
-  <line x1="68" y1="84" x2="52" y2="136" stroke="#8A7A9E" stroke-width="2"/>
-  <line x1="68" y1="84" x2="84" y2="136" stroke="#8A7A9E" stroke-width="2"/>
-  <path d="M48 136 Q68 154 88 136 Z" fill="#D3A237"/>
-  <!-- Right Pan -->
-  <line x1="188" y1="84" x2="172" y2="136" stroke="#8A7A9E" stroke-width="2"/>
-  <line x1="188" y1="84" x2="204" y2="136" stroke="#8A7A9E" stroke-width="2"/>
-  <path d="M168 136 Q188 154 208 136 Z" fill="#D3A237"/>
+  <defs>
+    <radialGradient id="judge-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#2c2214"/>
+      <stop offset="100%" stop-color="#080b14"/>
+    </radialGradient>
+    <radialGradient id="judge-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#d97706" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="judge-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4b952" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#d97706" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f4b952" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="judge-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="judge-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .judge-s-float { animation: judge-s-float 3.8s ease-in-out infinite; }
+    @keyframes judge-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#judge-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#judge-s-glow)"/>
+  <g clip-path="url(#judge-s-clip)">
+    
+      <g class="judge-s-float">
+        <line x1="128" y1="68" x2="128" y2="184" stroke="url(#judge-s-gold)" stroke-width="6" stroke-linecap="round"/>
+        <line x1="76" y1="92" x2="180" y2="92" stroke="url(#judge-s-gold)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M62 138 Q76 156 90 138 Z" fill="url(#judge-s-gold)"/>
+        <path d="M166 138 Q180 156 194 138 Z" fill="url(#judge-s-gold)"/>
+        <line x1="76" y1="92" x2="64" y2="138" stroke="#fde68a" stroke-width="2"/>
+        <line x1="76" y1="92" x2="88" y2="138" stroke="#fde68a" stroke-width="2"/>
+        <line x1="180" y1="92" x2="168" y2="138" stroke="#fde68a" stroke-width="2"/>
+        <line x1="180" y1="92" x2="192" y2="138" stroke="#fde68a" stroke-width="2"/>
+        <rect x="98" y="180" width="60" height="10" rx="4" fill="url(#judge-s-gold)"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#judge-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#f4b952" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

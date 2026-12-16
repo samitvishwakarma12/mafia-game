@@ -1,144 +1,92 @@
-import { useState } from "react";
 import "./Rules.css";
-import { roleRegistry } from "../game/registry/RoleRegistry";
-import { ROLE_ASSETS } from "../game/roleAssets";
 
 const rules = [
   {
-    icon: "🔇",
-    title: "Silence during the night",
-    description:
-      "Do not speak, make noises, or give hints while it is nighttime."
-  },
-  {
-    icon: "🤫",
-    title: "Keep your role secret",
-    description:
-      "Never reveal your role or let another player see your private information."
-  },
-  {
     icon: "📱",
-    title: "Respect the handoff",
+    title: "Pass the device privately",
     description:
-      "Pass the device only when instructed. The next player must not look at the previous player's screen."
+      "Only the named player may look at the screen during role reveals, night actions, and voting."
+  },
+  {
+    icon: "🌙",
+    title: "Night phase is silent",
+    description:
+      "Players take turns in secret to use their night abilities. Do not speak or give hints."
   },
   {
     icon: "💬",
-    title: "Speak only during the day",
+    title: "Daytime discussion",
     description:
-      "Discussion, accusations, and defense are allowed during the day. Nighttime is strictly silent."
+      "After the night report is announced, alive players discuss clues and accusations openly."
+  },
+  {
+    icon: "🗳️",
+    title: "Secret town voting",
+    description:
+      "Each alive player casts one private vote (or abstains). The player with the most votes is eliminated unless protected by a role ability."
   },
   {
     icon: "👻",
-    title: "Eliminated players are spectators",
+    title: "Eliminated players",
     description:
-      "Once eliminated, you cannot participate in discussions, voting, or night actions."
+      "Eliminated players cannot speak, vote, or take night actions unless revived by the Psychic."
   },
   {
-    icon: "🛡️",
-    title: "No peeking or cheating",
+    icon: "🏆",
+    title: "Win conditions",
     description:
-      "Do not look at another player's actions, interfere with their choices, or deliberately reveal private information."
+      "Town wins when all Mafia players are eliminated. Mafia wins when Mafia players equal or outnumber Town players."
   }
 ];
 
-const CATEGORIES = [
-  { id: "civilian", title: "Civilian Roles (Town)" },
-  { id: "police", title: "Police & Law Roles (Town)" },
-  { id: "mafia", title: "Mafia Syndicate Roles" }
-];
-
-function Rules({ onContinue, onBack }) {
-  const [activeTab, setActiveTab] = useState("rules"); // 'rules' | 'roles'
-
+function Rules({ onContinue, onBack, onOpenRoles }) {
   return (
     <main className="rules-page">
       <div className="rules-container">
-        <button className="rules-back" onClick={onBack}>
-          ← Back
-        </button>
+        <div className="rules-topbar">
+          <button className="rules-back" onClick={onBack}>
+            ← Back
+          </button>
+
+          {onOpenRoles && (
+            <button type="button" className="rules-roles-link" onClick={onOpenRoles}>
+              Explore 16 Roles →
+            </button>
+          )}
+        </div>
 
         <div className="rules-heading">
-          <span className="rules-eyebrow">BEFORE THE GAME</span>
-          <h1>Know the rules.</h1>
+          <span className="rules-eyebrow">GAME RULES</span>
+          <h1>How to play.</h1>
           <p>
-            Learn the core guidelines and discover all 16 roles in the game.
+            Core rules for night actions, daytime discussion, voting, and winning.
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="rules-tabs">
-          <button
-            type="button"
-            className={activeTab === "rules" ? "rules-tab active" : "rules-tab"}
-            onClick={() => setActiveTab("rules")}
-          >
-            📋 Code of Conduct
-          </button>
-          <button
-            type="button"
-            className={activeTab === "roles" ? "rules-tab active" : "rules-tab"}
-            onClick={() => setActiveTab("roles")}
-          >
-            🎭 Roles Codex ({roleRegistry.getAll().length})
-          </button>
+        <div className="rules-list">
+          {rules.map((rule, index) => (
+            <article className="rule-card" key={rule.title}>
+              <div className="rule-icon">{rule.icon}</div>
+
+              <div className="rule-content">
+                <span className="rule-number">
+                  RULE {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3>{rule.title}</h3>
+                <p>{rule.description}</p>
+              </div>
+            </article>
+          ))}
         </div>
 
-        {activeTab === "rules" ? (
-          <div className="rules-list">
-            {rules.map((rule, index) => (
-              <article className="rule-card" key={rule.title}>
-                <div className="rule-icon">{rule.icon}</div>
-
-                <div className="rule-content">
-                  <span className="rule-number">
-                    RULE {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{rule.title}</h3>
-                  <p>{rule.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="roles-codex">
-            {CATEGORIES.map(cat => {
-              const categoryRoles = roleRegistry.getAll().filter(r => r.category === cat.id);
-              return (
-                <div key={cat.id} className="codex-category">
-                  <h2>{cat.title}</h2>
-                  <div className="codex-grid">
-                    {categoryRoles.map(role => {
-                      const icon = ROLE_ASSETS[role.id]?.symbol;
-                      return (
-                        <div key={role.id} className={`codex-card ${role.team}`}>
-                          <div className="codex-icon">
-                            {icon ? (
-                              <img src={icon} alt={role.name} />
-                            ) : (
-                              <span>{role.icon}</span>
-                            )}
-                          </div>
-                          <div className="codex-info">
-                            <strong>{role.name}</strong>
-                            <p>{role.description}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+        {onContinue && (
+          <div className="rules-footer">
+            <p>Confirm everyone has read the rules before revealing roles.</p>
+            <button className="rules-continue" onClick={onContinue}>
+              Continue to Role Reveal →
+            </button>
           </div>
         )}
-
-        <div className="rules-footer">
-          <p>Make sure everyone has reviewed the rules and roles.</p>
-          <button className="rules-continue" onClick={onContinue}>
-            Everyone is ready →
-          </button>
-        </div>
       </div>
     </main>
   );

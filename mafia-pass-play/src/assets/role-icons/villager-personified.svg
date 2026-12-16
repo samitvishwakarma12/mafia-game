@@ -1,38 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Villager">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Town Villager">
   <title>Villager (personified)</title>
   <defs>
-    <clipPath id="vp-clip"><circle cx="128" cy="128" r="120"/></clipPath>
+    <radialGradient id="vil-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#2b2418"/>
+      <stop offset="100%" stop-color="#0a101d"/>
+    </radialGradient>
+    <radialGradient id="vil-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vil-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4b952" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#eab308" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f4b952" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="vil-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="vil-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
   </defs>
   <style>
-    .vp-bob { animation: vp-bob 3.6s ease-in-out infinite; }
-    .vp-hat { transform-origin: 128px 76px; animation: vp-hat 5.5s ease-in-out infinite; }
-    @keyframes vp-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    @keyframes vp-hat { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2deg); } }
+    .vil-p-float { animation: vil-p-float 3.8s ease-in-out infinite; }
+    @keyframes vil-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-
-  <circle cx="128" cy="128" r="120" fill="#E5EEDA"/>
-  <g clip-path="url(#vp-clip)">
-    <g class="vp-bob">
-      <!-- tunic -->
-      <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#8A6B45"/>
-      <!-- satchel strap -->
-      <path d="M84 166 L198 264" stroke="#5C4326" stroke-width="12" fill="none"/>
-      <!-- neck + head (no facial detail) -->
-      <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-      <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-      <!-- laced collar -->
-      <path d="M110 150 L146 150 L128 186 Z" fill="#EFE3C5"/>
-      <path d="M120 157 L136 161 M121 165 L135 169 M123 173 L133 177" stroke="#8A6B45" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <!-- shadow under hat brim -->
-      <ellipse cx="128" cy="88" rx="34" ry="7" fill="#000" opacity="0.12"/>
-      <!-- straw hat -->
-      <g class="vp-hat">
-        <ellipse cx="128" cy="74" rx="64" ry="12" fill="#E2B84F"/>
-        <path d="M70 74 Q128 84 186 74" stroke="#C79B3A" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M98 74 C98 48 112 38 128 38 C144 38 158 48 158 74 Z" fill="#EBC964"/>
-        <rect x="98" y="62" width="60" height="9" fill="#8C5A2B"/>
+  <circle cx="128" cy="128" r="120" fill="url(#vil-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#vil-p-glow)"/>
+  <g clip-path="url(#vil-p-clip)">
+    
+      <g class="vil-p-float">
+        <path d="M36 272 C40 194 78 154 128 150 C178 154 216 194 220 272 Z" fill="#3a3228" stroke="#f4b952" stroke-opacity="0.3" stroke-width="1.2"/>
+        <path d="M104 150 L152 150 L128 206 Z" fill="#e5dccb"/>
+        <path d="M100 154 Q128 176 156 154 L148 182 Q128 194 108 182 Z" fill="#b45309"/>
+        <rect x="115" y="116" width="26" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="94" r="31" fill="#dba980"/>
+        <path d="M96 86 C96 58 112 46 128 46 C144 46 160 58 160 86 C150 74 106 74 96 86 Z" fill="#4a3728"/>
       </g>
-    </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#vil-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#f4b952" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

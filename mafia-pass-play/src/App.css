@@ -2,6 +2,26 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #151321;
-  color: #f8f5ff;
+  background: #091121;
+  color: #f5efe6;
+}
+
+.screen-transition {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: screenFadeIntoNight 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes screenFadeIntoNight {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: brightness(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: brightness(1);
+  }
 }

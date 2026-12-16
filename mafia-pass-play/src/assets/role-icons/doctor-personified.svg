@@ -1,45 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Doctor">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Town Doctor">
   <title>Doctor (personified)</title>
   <defs>
-    <clipPath id="dp-clip"><circle cx="128" cy="128" r="120"/></clipPath>
+    <radialGradient id="doc-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#0f2e2d"/>
+      <stop offset="100%" stop-color="#070f1a"/>
+    </radialGradient>
+    <radialGradient id="doc-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="doc-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#14b8a6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="doc-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="doc-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
   </defs>
   <style>
-    .dp-bob { animation: dp-bob 3.6s ease-in-out infinite; }
-    .dp-steth { transform-origin: 128px 196px; animation: dp-steth 4s ease-in-out infinite; }
-    .dp-cross { transform-origin: 167px 209px; animation: dp-cross 3.2s ease-in-out infinite; }
-    @keyframes dp-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    @keyframes dp-steth { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-    @keyframes dp-cross { 0%,60%,100% { transform: scale(1); } 80% { transform: scale(1.18); } }
+    .doc-p-float { animation: doc-p-float 3.8s ease-in-out infinite; }
+    @keyframes doc-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-
-  <circle cx="128" cy="128" r="120" fill="#DDF0ED"/>
-  <g clip-path="url(#dp-clip)">
-    <g class="dp-bob">
-      <!-- white coat -->
-      <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#F5F8FA" stroke="#B9C7CF" stroke-width="3"/>
-      <!-- neck + head (no facial detail) -->
-      <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-      <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-      <!-- scrubs + lapels -->
-      <path d="M110 150 L146 150 L128 192 Z" fill="#2A9D8F"/>
-      <path d="M92 162 L112 150 L128 192 L112 246 L84 246 Z" fill="#E3EBEF" stroke="#CBD6DC" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M164 162 L144 150 L128 192 L144 246 L172 246 Z" fill="#E3EBEF" stroke="#CBD6DC" stroke-width="2" stroke-linejoin="round"/>
-      <!-- chest pocket with cross -->
-      <rect x="152" y="196" width="30" height="28" rx="4" fill="#F5F8FA" stroke="#CBD6DC" stroke-width="2"/>
-      <g class="dp-cross" fill="#2A9D8F">
-        <rect x="165" y="203" width="4" height="12" rx="1"/>
-        <rect x="161" y="207" width="12" height="4" rx="1"/>
+  <circle cx="128" cy="128" r="120" fill="url(#doc-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#doc-p-glow)"/>
+  <g clip-path="url(#doc-p-clip)">
+    
+      <g class="doc-p-float">
+        <path d="M36 272 C40 192 78 152 128 148 C178 152 216 192 220 272 Z" fill="#e6eef4" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="1.4"/>
+        <path d="M110 150 L146 150 L128 214 Z" fill="#0f766e"/>
+        <path d="M98 156 C98 196 116 206 128 206 C140 206 158 196 158 156" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="128" cy="206" r="8" fill="#2dd4bf" stroke="#0f172a" stroke-width="2"/>
+        <rect x="115" y="116" width="26" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="94" r="31" fill="#dba980"/>
+        <path d="M96 82 C98 54 112 46 128 46 C144 46 158 54 160 82 C148 70 108 70 96 82 Z" fill="#273244"/>
+        <circle cx="128" cy="64" r="9" fill="#e2e8f0" stroke="#14b8a6" stroke-width="2.5"/>
       </g>
-      <!-- stethoscope -->
-      <path d="M114 148 C108 188 128 196 128 196 C128 196 148 188 142 148" fill="none" stroke="#3A4A55" stroke-width="4" stroke-linecap="round"/>
-      <g class="dp-steth">
-        <path d="M128 196 L128 214" stroke="#3A4A55" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="128" cy="222" r="8" fill="#9FB0BA" stroke="#3A4A55" stroke-width="3"/>
-      </g>
-      <!-- surgical cap -->
-      <path d="M94 84 C92 52 108 44 128 44 C148 44 164 52 162 84 Q128 70 94 84 Z" fill="#2A9D8F"/>
-      <path d="M94 84 Q128 70 162 84" fill="none" stroke="#1F7A70" stroke-width="3" stroke-linecap="round"/>
-    </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#doc-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#2dd4bf" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

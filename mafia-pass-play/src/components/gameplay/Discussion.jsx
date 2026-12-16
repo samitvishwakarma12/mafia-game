@@ -1,3 +1,5 @@
+import { triggerHaptic } from "../../utils/haptics";
+
 function formatTimer(seconds) {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
@@ -15,16 +17,15 @@ export default function Discussion({
   return (
     <section className="game-layout daytime-layout discussion-phase">
       <span className="game-eyebrow daytime-eyebrow">
-        ☕ TOWN HALL MEETING
+        💬 DISCUSSION PHASE
       </span>
 
       <h1 className="daytime-heading">
-        Everyone can speak now.
+        Daytime Discussion
       </h1>
 
       <p className="daytime-desc">
-        Talk openly, debate known facts, prove your innocence,
-        and expose the Mafia!
+        Discuss clues, share claims, and decide who to vote for.
       </p>
 
       <div className="timer-display-box daytime-timer-box">
@@ -42,20 +43,32 @@ export default function Discussion({
       <div className="timer-controls">
         <button
           className="timer-toggle-btn daytime-sub-btn"
-          onClick={onToggleTimer}
+          onClick={() => {
+            triggerHaptic("tap");
+            onToggleTimer();
+          }}
         >
           {timerActive ? "⏸️ Pause Timer" : "▶️ Resume Timer"}
         </button>
 
         <button
           className="timer-add-btn daytime-sub-btn"
-          onClick={onAddTime}
+          onClick={() => {
+            triggerHaptic("select");
+            onAddTime();
+          }}
         >
           ➕ Add 30s
         </button>
       </div>
 
-      <button className="game-primary daytime-btn" onClick={onBeginVoting}>
+      <button
+        className="game-primary daytime-btn"
+        onClick={() => {
+          triggerHaptic("confirm");
+          onBeginVoting();
+        }}
+      >
         Proceed to Voting 🗳️
       </button>
     </section>

@@ -1,6 +1,7 @@
 import ErrorMessage from "../common/ErrorMessage";
 import { ROLE_ASSETS } from "../../game/roleAssets";
 import { roleRegistry } from "../../game/registry/RoleRegistry";
+import { triggerHaptic } from "../../utils/haptics";
 
 export default function NightAction({
   player,
@@ -41,6 +42,7 @@ export default function NightAction({
   );
 
   const selectAbstain = () => {
+    triggerHaptic("tap");
     setSelectedTarget("");
     setActionAbstained(true);
   };
@@ -172,14 +174,20 @@ export default function NightAction({
               <button
                 type="button"
                 className={psychicSubType === "revive" ? "mode-btn active" : "mode-btn"}
-                onClick={() => setPsychicSubType("revive")}
+                onClick={() => {
+                  triggerHaptic("select");
+                  setPsychicSubType("revive");
+                }}
               >
                 ✨ Revive Soul to Life
               </button>
               <button
                 type="button"
                 className={psychicSubType === "burn" ? "mode-btn active" : "mode-btn"}
-                onClick={() => setPsychicSubType("burn")}
+                onClick={() => {
+                  triggerHaptic("select");
+                  setPsychicSubType("burn");
+                }}
               >
                 🔥 Burn Soul (Reveal Role)
               </button>
@@ -202,6 +210,7 @@ export default function NightAction({
                       : "target-option"
                   }
                   onClick={() => {
+                    triggerHaptic("select");
                     setSelectedTarget(target.id);
                     setActionAbstained(false);
                   }}
@@ -226,7 +235,10 @@ export default function NightAction({
                         ? "target-option selected"
                         : "target-option"
                     }
-                    onClick={() => setNecroSubTargetId(target.id)}
+                    onClick={() => {
+                      triggerHaptic("select");
+                      setNecroSubTargetId(target.id);
+                    }}
                   >
                     👤 {target.name}
                   </button>

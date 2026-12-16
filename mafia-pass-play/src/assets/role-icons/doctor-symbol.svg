@@ -1,22 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Medical cross with heartbeat">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Medical Cross with Heartbeat">
   <title>Doctor (symbol)</title>
+  <defs>
+    <radialGradient id="doc-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#0f2e2d"/>
+      <stop offset="100%" stop-color="#070f1a"/>
+    </radialGradient>
+    <radialGradient id="doc-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="doc-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#14b8a6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="doc-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="doc-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
   <style>
-    .ds-cross { transform-origin: 128px 128px; animation: ds-beat 3s ease-in-out infinite; }
-    .ds-ecg { stroke-dasharray: 180; stroke-dashoffset: 180; animation: ds-ecg 3s ease-in-out infinite; }
-    @keyframes ds-beat { 0%,50%,100% { transform: scale(1); } 62% { transform: scale(1.035); } }
-    @keyframes ds-ecg {
-      0% { stroke-dashoffset: 180; opacity: 1; }
-      50% { stroke-dashoffset: 0; opacity: 1; }
-      85% { stroke-dashoffset: 0; opacity: 1; }
-      100% { stroke-dashoffset: 0; opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .ds-ecg { stroke-dashoffset: 0; } }
+    .doc-s-float { animation: doc-s-float 3.8s ease-in-out infinite; }
+    @keyframes doc-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    .doc-s-ecg { stroke-dasharray: 180; stroke-dashoffset: 180; animation: doc-s-ecg 3s ease-in-out infinite; }
+      @keyframes doc-s-ecg { 0% { stroke-dashoffset: 180; } 55%,100% { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-
-  <circle cx="128" cy="128" r="120" fill="#DDF0ED"/>
-  <g class="ds-cross" fill="#2A9D8F">
-    <rect x="106" y="54" width="44" height="148" rx="10"/>
-    <rect x="54" y="106" width="148" height="44" rx="10"/>
+  <circle cx="128" cy="128" r="120" fill="url(#doc-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#doc-s-glow)"/>
+  <g clip-path="url(#doc-s-clip)">
+    
+      <g class="doc-s-float">
+        <rect x="106" y="58" width="44" height="140" rx="10" fill="#14b8a6"/>
+        <rect x="58" y="106" width="140" height="44" rx="10" fill="#14b8a6"/>
+        <path class="doc-s-ecg" d="M68 128 H112 L120 110 L132 148 L140 120 L146 128 H188" fill="none" stroke="#f0fdfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
   </g>
-  <path class="ds-ecg" d="M66 128 H114 L122 112 L132 146 L140 122 L146 128 H190" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#doc-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#2dd4bf" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

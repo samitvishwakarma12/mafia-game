@@ -1,3 +1,5 @@
+import { triggerHaptic } from "../../utils/haptics";
+
 export default function PrivateResult({ result, onContinue }) {
   if (!result) return null;
 
@@ -27,19 +29,25 @@ export default function PrivateResult({ result, onContinue }) {
           result.message
         ) : result.isMafia !== undefined ? (
           result.isMafia
-            ? "⚠️ GUILTY: This player belongs to the Mafia team!"
-            : "✅ INNOCENT: This player is clean. NOT Mafia."
+            ? "⚠️ MAFIA: This player is on the Mafia team."
+            : "✅ NOT MAFIA: This player is not on the Mafia team."
         ) : (
           "Information recorded."
         )}
       </div>
 
       <p>
-        Keep this secret in memory. Pass the device to the next player without revealing your screen.
+        Remember this result, then hide the screen before passing the device.
       </p>
 
-      <button className="game-primary" onClick={onContinue}>
-        Got it, hide intelligence 👁️‍🗨️
+      <button
+        className="game-primary"
+        onClick={() => {
+          triggerHaptic("tap");
+          onContinue();
+        }}
+      >
+        Hide Result &amp; Continue
       </button>
     </section>
   );

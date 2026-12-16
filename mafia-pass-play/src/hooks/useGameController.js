@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { roleRegistry } from "../game/registry/RoleRegistry";
 import { gameEngine } from "../game/engine/GameEngine";
+import { triggerHaptic } from "../utils/haptics";
 
 /**
  * Controller hook managing the full round lifecycle:
@@ -84,7 +85,15 @@ export function useGameController(initialPlayers) {
 
     if (phase === "discussion" && timerActive && timeLeft > 0) {
       interval = setInterval(() => {
-        setTimeLeft(prev => prev - 1);
+        setTimeLeft(prev => {
+          const next = prev - 1;
+          if (next > 0 && next <= 5) {
+            triggerHaptic("tick");
+          } else if (next === 0) {
+            triggerHaptic("warning");
+          }
+          return next;
+        });
       }, 1000);
     } else if (timeLeft === 0) {
       setTimerActive(false);
@@ -98,6 +107,7 @@ export function useGameController(initialPlayers) {
     const result = gameEngine.getWinner(updatedPlayers);
 
     if (result) {
+      triggerHaptic("victory");
       setWinner(result);
       setPhase("game-over");
       return true;
@@ -108,6 +118,7 @@ export function useGameController(initialPlayers) {
 
   // Reveal the current player's secret night screen
   const revealAction = () => {
+    triggerHaptic("reveal");
     setSelectedTarget("");
     setActionAbstained(false);
     setPsychicSubType("revive");
@@ -154,6 +165,7 @@ export function useGameController(initialPlayers) {
     setPrivateResults([]);
     setPrivateIndex(0);
 
+    triggerHaptic(result.eliminated?.length > 0 ? "elimination" : "confirm");
     setPhase("night-summary");
   };
 
@@ -163,11 +175,12 @@ export function useGameController(initialPlayers) {
 
     // If player is hacked, show notification and proceed
     if (currentActionPlayer.hacked) {
+      triggerHaptic("warning");
       setPrivateResults([
         {
           playerId: currentActionPlayer.id,
-          title: "⚠️ SYSTEM COMPROMISED",
-          message: "You were hacked by the Mafia's Hacker! Your night action was completely disabled tonight."
+          title: "⚠️ ACTION BLOCKED",
+          message: "You were hacked. Your night ability was disabled tonight."
         }
       ]);
       setPrivateIndex(0);
@@ -185,6 +198,7 @@ export function useGameController(initialPlayers) {
       !selectedTarget &&
       (!canAbstain || !actionAbstained)
     ) {
+      triggerHaptic("error");
       setError("⚠️ Select a target or choose to abstain / skip tonight.");
       return;
     }
@@ -193,9 +207,12 @@ export function useGameController(initialPlayers) {
       selectedTarget &&
       !eligibleTargets.some(target => target.id === selectedTarget)
     ) {
+      triggerHaptic("error");
       setError("🚫 That player is not an eligible target.");
       return;
     }
+
+    triggerHaptic("confirm");
 
     const action = {
       playerId: currentActionPlayer.id,
@@ -221,8 +238,8 @@ export function useGameController(initialPlayers) {
             targetName: target.name,
             isMafia: targetRole?.team === "mafia",
             message: targetRole?.team === "mafia"
-              ? `⚠️ GUILTY: ${target.name} belongs to the Mafia syndicate!`
-              : `✅ INNOCENT: ${target.name} does NOT belong to the Mafia.`
+              ? `⚠️ MAFIA: ${target.name} is on the Mafia team.`
+              : `✅ NOT MAFIA: ${target.name} is not on the Mafia team.`
           };
         }
       } else if (action.type === "spyInvestigate" && action.targetId) {
@@ -231,10 +248,10 @@ export function useGameController(initialPlayers) {
           const targetRole = roleRegistry.get(target.roleId);
           immediateResult = {
             playerId: currentActionPlayer.id,
-            title: "🕶️ SPY INFILTRATION REPORT",
+            title: "🕶️ SPY REPORT",
             targetName: target.name,
             roleName: targetRole?.name ?? "Unknown",
-            message: `🎯 Target Identified: ${target.name} is a ${targetRole?.name ?? "Unknown"} (${targetRole?.team?.toUpperCase()}). Discovered intel is shared with the Mafia.`
+            message: `${target.name} is ${targetRole?.name ?? "Unknown"} (${targetRole?.team?.toUpperCase()}). Shared with the Mafia team.`
           };
         }
       } else if (action.type === "psychicPower" && action.targetId && psychicSubType === "burn") {
@@ -243,10 +260,10 @@ export function useGameController(initialPlayers) {
           const targetRole = roleRegistry.get(target.roleId);
           immediateResult = {
             playerId: currentActionPlayer.id,
-            title: "🔮 PSYCHIC SOUL BURN",
+            title: "🔮 PSYCHIC ROLE REVEAL",
             targetName: target.name,
             roleName: targetRole?.name ?? "Unknown",
-            message: `🔥 Soul Revelation: You channeled ${target.name}'s spirit. In life, they were the ${targetRole?.name ?? "Unknown"}.`
+            message: `${target.name}'s role was ${targetRole?.name ?? "Unknown"}.`
           };
         }
       }
@@ -302,6 +319,7 @@ export function useGameController(initialPlayers) {
 
   // Reveal the current voter's ballot
   const revealVote = () => {
+    triggerHaptic("reveal");
     setSelectedTarget("");
     setError("");
     setPhase("vote");
@@ -317,17 +335,20 @@ export function useGameController(initialPlayers) {
     const gameWinner = gameEngine.getWinner(result.players);
 
     if (gameWinner) {
+      triggerHaptic("victory");
       setWinner(gameWinner);
       setPhase("game-over");
       return;
     }
 
+    triggerHaptic(result.eliminated ? "elimination" : "warning");
     setPhase("vote-summary");
   };
 
   // Submit a player's vote
   const submitVote = () => {
     if (!currentVoter) return;
+    triggerHaptic("confirm");
 
     const vote = {
       playerId: currentVoter.id,

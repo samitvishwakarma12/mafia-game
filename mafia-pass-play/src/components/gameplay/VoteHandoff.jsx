@@ -13,12 +13,11 @@ export default function VoteHandoff({
       </span>
 
       <h1 className="daytime-heading">
-        Time to make your judgment.
+        Pass the device to vote
       </h1>
 
       <p className="daytime-desc">
-        Pass the device to the next voter. Make sure previous players
-        cannot see your ballot.
+        Pass the device to the next player. Keep your vote private.
       </p>
 
       <div className="handoff-player daytime-player">

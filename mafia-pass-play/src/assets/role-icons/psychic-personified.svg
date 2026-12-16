@@ -1,19 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Psychic">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Town Psychic">
   <title>Psychic (personified)</title>
-  <defs><clipPath id="pcp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#F3EBF7"/>
-  <g clip-path="url(#pcp-clip)">
-    <!-- mystical violet robe -->
-    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#4B2868"/>
-    <!-- neck + head -->
-    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-    <!-- deep hood -->
-    <path d="M84 94 C84 46 104 36 128 36 C152 36 172 46 172 94 C172 136 156 142 128 142 C100 142 84 136 84 94 Z" fill="#693B8E"/>
-    <!-- shadow under hood -->
-    <ellipse cx="128" cy="96" rx="26" ry="24" fill="#241038" opacity="0.85"/>
-    <!-- glowing purple eyes -->
-    <ellipse cx="118" cy="96" rx="4" ry="2" fill="#DDBBF5"/>
-    <ellipse cx="138" cy="96" rx="4" ry="2" fill="#DDBBF5"/>
+  <defs>
+    <radialGradient id="psy-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#281542"/>
+      <stop offset="100%" stop-color="#080916"/>
+    </radialGradient>
+    <radialGradient id="psy-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="psy-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d8b4fe" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="psy-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="psy-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .psy-p-float { animation: psy-p-float 3.8s ease-in-out infinite; }
+    @keyframes psy-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#psy-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#psy-p-glow)"/>
+  <g clip-path="url(#psy-p-clip)">
+    
+      <g class="psy-p-float">
+        <path d="M36 272 C40 192 78 152 128 148 C178 152 216 192 220 272 Z" fill="#3b1d63" stroke="#d8b4fe" stroke-opacity="0.45" stroke-width="1.4"/>
+        <rect x="115" y="116" width="26" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="94" r="30" fill="#dba980"/>
+        <path d="M88 102 C88 46 106 34 128 34 C150 34 168 46 168 102 L152 132 L104 132 Z" fill="#581c87" opacity="0.92"/>
+        <circle cx="128" cy="80" r="5" fill="#e879f9" stroke="#fae8ff" stroke-width="1.5"/>
+        <circle cx="128" cy="186" r="22" fill="#a855f7" fill-opacity="0.35" stroke="#e9d5ff" stroke-width="2"/>
+        <circle cx="122" cy="179" r="6" fill="#fff" opacity="0.45"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#psy-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#d8b4fe" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

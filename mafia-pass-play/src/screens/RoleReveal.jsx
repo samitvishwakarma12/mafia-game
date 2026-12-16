@@ -3,6 +3,7 @@ import "./RoleReveal.css";
 
 import { roleRegistry } from "../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../game/roleAssets";
+import { triggerHaptic } from "../utils/haptics";
 
 function RoleReveal({ players, onComplete, onBack }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -22,6 +23,7 @@ function RoleReveal({ players, onComplete, onBack }) {
     : null;
 
   const handleNext = () => {
+    triggerHaptic("confirm");
     if (currentIndex === players.length - 1) {
       onComplete(players);
       return;
@@ -82,7 +84,10 @@ function RoleReveal({ players, onComplete, onBack }) {
 
             <button
               className="reveal-primary"
-              onClick={() => setRevealed(true)}
+              onClick={() => {
+                triggerHaptic("reveal");
+                setRevealed(true);
+              }}
             >
               Reveal my role
             </button>

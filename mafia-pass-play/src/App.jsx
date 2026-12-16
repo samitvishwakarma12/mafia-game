@@ -1,20 +1,31 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Home from "./screens/Home";
 import Settings from "./screens/Settings";
 import Rules from "./screens/Rules";
+import Roles from "./screens/Roles";
 import RoleReveal from "./screens/RoleReveal";
 import Game from "./screens/Game";
 
 import { roleDistributionService } from "./game/services/RoleDistributionService";
+import nightBg from "./assets/background/Civic Square_Night.png";
+import dayBg from "./assets/background/Civic Square_ Day.png";
 
 import "./App.css";
 
 function App() {
   const [screen, setScreen] = useState("home");
+  const [rulesOrigin, setRulesOrigin] = useState("home");
   const [gameSettings, setGameSettings] = useState(null);
   const [players, setPlayers] = useState([]);
+
+  useEffect(() => {
+    [nightBg, dayBg].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      img.decode?.().catch(() => {});
+    });
+  }, []);
 
   const handleStart = () => {
     setScreen("settings");
@@ -22,22 +33,13 @@ function App() {
 
   const handleContinue = (settings) => {
     setGameSettings(settings);
+    setRulesOrigin("settings");
     setScreen("rules");
   };
 
   const handleRulesContinue = () => {
-    const names =
-      gameSettings.identityMode === "anonymous"
-        ? Array.from(
-            { length: gameSettings.playerCount },
-            (_, index) => `Player ${index + 1}`
-          )
-        : gameSettings.playerNames;
-
     const assignedPlayers = roleDistributionService.createPlayers(
-      names,
-      gameSettings.assignment,
-      gameSettings.roles
+      gameSettings.playerNames
     );
 
     setPlayers(assignedPlayers);
@@ -51,39 +53,60 @@ function App() {
 
   return (
     <div className="app">
-      {screen === "home" && (
-        <Home onStart={handleStart} />
-      )}
+      <div key={screen} className="screen-transition">
+        {screen === "home" && (
+          <Home
+            onStart={handleStart}
+            onOpenRoles={() => setScreen("roles")}
+            onOpenRules={() => {
+              setRulesOrigin("home");
+              setScreen("rules");
+            }}
+          />
+        )}
 
-      {screen === "settings" && (
-        <Settings
-          onBack={() => setScreen("home")}
-          onContinue={handleContinue}
-        />
-      )}
+        {screen === "roles" && (
+          <Roles
+            onBack={() => setScreen("home")}
+            onStart={handleStart}
+          />
+        )}
 
-      {screen === "rules" && (
-        <Rules
-          onBack={() => setScreen("settings")}
-          onContinue={handleRulesContinue}
-        />
-      )}
+        {screen === "settings" && (
+          <Settings
+            initialSettings={gameSettings}
+            onBack={() => setScreen("home")}
+            onContinue={handleContinue}
+          />
+        )}
 
-      {screen === "reveal" && (
-        <RoleReveal
-          players={players}
-          onBack={() => setScreen("rules")}
-          onComplete={handleRevealComplete}
-        />
-      )}
+        {screen === "rules" && (
+          <Rules
+            onBack={() => setScreen(rulesOrigin)}
+            onContinue={rulesOrigin === "settings" ? handleRulesContinue : null}
+            onOpenRoles={rulesOrigin === "home" ? () => setScreen("roles") : null}
+          />
+        )}
 
-      {screen === "game" && (
-        <Game
-          settings={gameSettings}
-          initialPlayers={players}
-          onBack={() => setScreen("settings")}
-        />
-      )}
+        {screen === "reveal" && (
+          <RoleReveal
+            players={players}
+            onBack={() => {
+              setRulesOrigin("settings");
+              setScreen("rules");
+            }}
+            onComplete={handleRevealComplete}
+          />
+        )}
+
+        {screen === "game" && (
+          <Game
+            settings={gameSettings}
+            initialPlayers={players}
+            onBack={() => setScreen("settings")}
+          />
+        )}
+      </div>
     </div>
   );
 }

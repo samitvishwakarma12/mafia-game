@@ -1,3 +1,5 @@
+import HapticsToggle from "./HapticsToggle";
+
 export default function GameHeader({
   isDaytimePhase,
   round,
@@ -9,8 +11,11 @@ export default function GameHeader({
         {isDaytimePhase ? "☀️" : "🌙"} ROUND {round}
       </div>
 
-      <div className="game-status">
-        👥 {aliveCount} alive
+      <div className="game-header-right">
+        <HapticsToggle compact />
+        <div className="game-status">
+          👥 {aliveCount} alive
+        </div>
       </div>
     </header>
   );

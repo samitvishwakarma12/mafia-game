@@ -1,9 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Soldier Shield">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Soldier Armor Shield">
   <title>Soldier (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#E4EAE0"/>
-  <!-- iron shield -->
-  <path d="M128 48 L188 72 V132 C188 174 160 206 128 218 C96 206 68 174 68 132 V72 Z" fill="#4B634E" stroke="#314333" stroke-width="6"/>
-  <path d="M128 62 L174 82 V128 C174 162 152 188 128 198 C104 188 82 162 82 128 V82 Z" fill="#657F69"/>
-  <!-- star insignia -->
-  <polygon points="128,92 136,114 158,114 140,128 147,150 128,136 109,150 116,128 98,114 120,114" fill="#E8BA45"/>
+  <defs>
+    <radialGradient id="soldier-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#1f2b22"/>
+      <stop offset="100%" stop-color="#080d14"/>
+    </radialGradient>
+    <radialGradient id="soldier-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="soldier-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#22c55e" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#86efac" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="soldier-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="soldier-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .soldier-s-float { animation: soldier-s-float 3.8s ease-in-out infinite; }
+    @keyframes soldier-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#soldier-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#soldier-s-glow)"/>
+  <g clip-path="url(#soldier-s-clip)">
+    
+      <g class="soldier-s-float">
+        <path d="M128 60 L182 84 V130 C182 166 156 190 128 202 C100 190 74 166 74 130 V84 Z" fill="#2d3b32" stroke="#86efac" stroke-width="4"/>
+        <path d="M98 118 L128 96 L158 118" fill="none" stroke="#bbf7d0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M98 144 L128 122 L158 144" fill="none" stroke="#86efac" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#soldier-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#86efac" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

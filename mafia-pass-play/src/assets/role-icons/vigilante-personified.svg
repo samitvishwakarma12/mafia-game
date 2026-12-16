@@ -1,17 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Vigilante">
   <title>Vigilante (personified)</title>
-  <defs><clipPath id="vigp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#EAE6DE"/>
-  <g clip-path="url(#vigp-clip)">
-    <!-- dark leather jacket -->
-    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#3D3731"/>
-    <!-- neck + head -->
-    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-    <!-- vigilante bandit bandana mask covering lower face -->
-    <path d="M102 96 L154 96 L128 136 Z" fill="#24211E"/>
-    <!-- dark brimmed hat -->
-    <ellipse cx="128" cy="74" rx="58" ry="12" fill="#24211E"/>
-    <path d="M96 74 C96 46 110 38 128 38 C146 38 160 46 160 74 Z" fill="#332E2A"/>
+  <defs>
+    <radialGradient id="vig-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#2b1d2e"/>
+      <stop offset="100%" stop-color="#090b14"/>
+    </radialGradient>
+    <radialGradient id="vig-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="vig-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="vig-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="vig-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .vig-p-float { animation: vig-p-float 3.8s ease-in-out infinite; }
+    @keyframes vig-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#vig-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#vig-p-glow)"/>
+  <g clip-path="url(#vig-p-clip)">
+    
+      <g class="vig-p-float">
+        <path d="M36 272 C40 192 78 152 128 148 C178 152 216 192 220 272 Z" fill="#1d1b28" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.2"/>
+        <path d="M96 154 L128 214 L160 154" fill="#2e293d"/>
+        <rect x="115" y="116" width="26" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="94" r="31" fill="#dba980"/>
+        <path d="M96 86 C108 80 122 86 128 86 C134 86 148 80 160 86 L156 100 C144 96 134 98 128 96 C122 98 112 96 100 100 Z" fill="#11131d"/>
+        <circle cx="115" cy="91" r="2.8" fill="#fbbf24"/>
+        <circle cx="141" cy="91" r="2.8" fill="#fbbf24"/>
+        <path d="M94 74 C98 50 112 44 128 44 C144 44 158 50 162 74 Z" fill="#161824"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#vig-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#fbbf24" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

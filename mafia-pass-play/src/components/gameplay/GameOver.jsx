@@ -1,5 +1,6 @@
 import { roleRegistry } from "../../game/registry/RoleRegistry";
 import { ROLE_ASSETS } from "../../game/roleAssets";
+import { triggerHaptic } from "../../utils/haptics";
 
 export default function GameOver({ winner, players, onBack }) {
   const isTown = winner === "town";
@@ -57,7 +58,13 @@ export default function GameOver({ winner, players, onBack }) {
         })}
       </div>
 
-      <button className="game-primary daytime-btn" onClick={onBack}>
+      <button
+        className="game-primary daytime-btn"
+        onClick={() => {
+          triggerHaptic("confirm");
+          onBack();
+        }}
+      >
         Return to Setup 🏠
       </button>
     </section>

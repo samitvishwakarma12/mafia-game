@@ -85,14 +85,14 @@ export class VoteResolutionService {
           specialImmunity = {
             type: "politician",
             player: candidate.toPlainObject(),
-            message: `🏛️ Diplomatic Immunity! The town voted to lynch ${candidate.name}, but as a Politician they cannot be lynched!`
+            message: `🏛️ ${candidate.name} is the Politician and cannot be eliminated by voting.`
           };
           eliminatedId = null;
         } else if (candidate.perjuryProtected) {
           specialImmunity = {
             type: "perjury",
             player: candidate.toPlainObject(),
-            message: `⚖️ Judicial Perjury! The Judge's decree protects ${candidate.name} from being lynched today!`
+            message: `⚖️ ${candidate.name} was protected by the Judge and cannot be eliminated today.`
           };
           eliminatedId = null;
         }

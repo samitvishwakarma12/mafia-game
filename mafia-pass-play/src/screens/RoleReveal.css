@@ -1,10 +1,15 @@
 .reveal-page {
   min-height: 100vh;
-  padding: 30px 16px;
+  padding: 32px 16px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(145deg, #151321, #291c3d);
+  color: #f5efe6;
+  /* Deepening twilight-to-night gradient bridging into the Nightfall square */
+  background:
+    radial-gradient(circle at 80% 15%, rgba(206, 226, 255, 0.14) 0%, rgba(120, 160, 224, 0.04) 22%, transparent 48%),
+    radial-gradient(ellipse at 18% 85%, rgba(244, 185, 82, 0.1) 0%, transparent 45%),
+    linear-gradient(180deg, #070d1a 0%, #0d172c 55%, #13213e 100%);
 }
 
 .reveal-container {
@@ -14,46 +19,60 @@
 .reveal-progress {
   display: flex;
   justify-content: space-between;
-  color: #a39eb8;
+  color: #a9b5cc;
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
   margin-bottom: 8px;
 }
 
 .reveal-progress-track {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  height: 7px;
+  background: rgba(232, 218, 195, 0.1);
+  border-radius: 999px;
   overflow: hidden;
+  border: 1px solid rgba(232, 218, 195, 0.12);
 }
 
 .reveal-progress-fill {
   height: 100%;
-  background: #f7bc55;
+  background: linear-gradient(90deg, #f4b952, #ffd982);
   border-radius: inherit;
-  transition: width 0.3s ease;
+  box-shadow: 0 0 14px rgba(244, 185, 82, 0.55);
+  transition: width 0.35s ease;
 }
 
 .reveal-handoff,
 .reveal-role-card {
-  margin-top: 25px;
-  padding: 30px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  background: rgba(36, 29, 56, 0.85);
+  margin-top: 24px;
+  padding: 32px 24px;
+  border: 1px solid rgba(255, 232, 184, 0.22);
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(20, 33, 60, 0.86), rgba(10, 17, 33, 0.92));
+  backdrop-filter: blur(16px);
   text-align: center;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-  animation: partyPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  box-shadow:
+    0 24px 54px rgba(4, 8, 18, 0.6),
+    0 0 32px rgba(244, 185, 82, 0.1),
+    inset 0 1px 0 rgba(255, 245, 224, 0.12);
+  animation: partyPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
 
 .reveal-lock {
-  font-size: 2.4rem;
-  margin-bottom: 12px;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  background: rgba(244, 185, 82, 0.12);
+  border: 1px solid rgba(244, 185, 82, 0.32);
+  box-shadow: 0 0 26px rgba(244, 185, 82, 0.22);
 }
 
 .reveal-eyebrow {
-  color: #f7bc55;
+  color: #ffd57a;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 2px;
@@ -62,101 +81,118 @@
 .reveal-handoff h1,
 .reveal-role-card h1 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.9rem;
+  font-size: 2rem;
   margin: 10px 0;
+  color: #f8f3eb;
 }
 
 .reveal-handoff p,
 .reveal-role-card > p {
-  color: #b9b5cc;
-  font-size: 0.9rem;
+  color: #b5c0d4;
+  font-size: 0.92rem;
   line-height: 1.6;
-  margin: 0 auto 20px;
+  margin: 0 auto 22px;
 }
 
 .reveal-primary {
   width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 12px;
-  background: #f7bc55;
-  color: #151321;
+  padding: 15px;
+  border: 1px solid rgba(255, 240, 200, 0.5);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffd57a 0%, #f4b952 55%, #e69d35 100%);
+  color: #091121;
   font-size: 0.95rem;
   font-weight: 800;
+  letter-spacing: 0.5px;
   cursor: pointer;
-  margin-top: 15px;
-  box-shadow: 0 4px 15px rgba(247, 188, 85, 0.3);
-  transition: transform 0.15s, background 0.15s;
+  margin-top: 16px;
+  box-shadow:
+    0 0 26px rgba(244, 185, 82, 0.32),
+    0 8px 20px rgba(4, 8, 18, 0.4),
+    inset 0 1px 0 rgba(255, 252, 240, 0.7);
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 
 .reveal-primary:hover {
-  background: #ffd17b;
   transform: translateY(-2px);
+  box-shadow:
+    0 0 36px rgba(244, 185, 82, 0.48),
+    0 12px 24px rgba(4, 8, 18, 0.5),
+    inset 0 1px 0 rgba(255, 252, 240, 0.85);
 }
 
 .reveal-role-icon {
-  width: 90px;
-  height: 90px;
+  width: 96px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 15px auto 10px;
+  margin: 16px auto 12px;
   border-radius: 50%;
   font-size: 2.2rem;
   box-sizing: border-box;
 }
 
 .role-svg-portrait-reveal {
-  width: 75px;
-  height: 75px;
+  width: 76px;
+  height: 76px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4));
 }
 
-.reveal-role-icon.mafia { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); }
-.reveal-role-icon.town { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); }
+.reveal-role-icon.mafia {
+  background: rgba(217, 107, 92, 0.16);
+  border: 1px solid rgba(217, 107, 92, 0.38);
+  box-shadow: 0 0 28px rgba(217, 107, 92, 0.24);
+}
+.reveal-role-icon.town {
+  background: rgba(94, 234, 212, 0.14);
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  box-shadow: 0 0 28px rgba(94, 234, 212, 0.2);
+}
 
 .reveal-team {
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 1.5px;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 20px;
 }
 
-.reveal-team.mafia { color: #fca5a5; background: rgba(239, 68, 68, 0.15); }
-.reveal-team.town { color: #93c5fd; background: rgba(59, 130, 246, 0.15); }
+.reveal-team.mafia { color: #fecaca; background: rgba(217, 107, 92, 0.18); border: 1px solid rgba(217, 107, 92, 0.3); }
+.reveal-team.town { color: #99f6e4; background: rgba(94, 234, 212, 0.15); border: 1px solid rgba(94, 234, 212, 0.28); }
 
 .reveal-ability,
 .reveal-teammates {
   text-align: left;
-  padding: 14px;
+  padding: 15px;
   margin-top: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(9, 16, 31, 0.55);
+  border-radius: 12px;
+  border: 1px solid rgba(232, 218, 195, 0.12);
 }
 
 .reveal-ability span,
 .reveal-teammates span {
   display: block;
-  color: #f7bc55;
+  color: #ffd57a;
   font-size: 0.65rem;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 1.1px;
   margin-bottom: 6px;
 }
 
 .reveal-ability strong {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  color: #f7f2ea;
   margin-bottom: 4px;
 }
 
 .reveal-ability p,
 .reveal-teammates p {
-  color: #b9b5cc;
+  color: #b5c0d4;
   font-size: 0.85rem;
   line-height: 1.5;
   margin: 0;
@@ -164,15 +200,27 @@
 
 .reveal-back {
   display: block;
-  margin: 18px auto 0;
+  margin: 20px auto 0;
   background: none;
   border: none;
-  color: #a39eb8;
+  color: #a9b5cc;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
+  transition: color 0.15s;
 }
 
 .reveal-back:hover {
-  color: #fff;
+  color: #f7f2ea;
+}
+
+@keyframes partyPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }

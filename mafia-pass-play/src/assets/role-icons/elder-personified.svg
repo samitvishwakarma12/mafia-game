@@ -1,20 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Elder">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Village Elder">
   <title>Elder (personified)</title>
-  <defs><clipPath id="ep-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#F4EDE2"/>
-  <g clip-path="url(#ep-clip)">
-    <!-- robe -->
-    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#6A513E"/>
-    <!-- neck + head -->
-    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-    <!-- silver hair -->
-    <path d="M96 90 C96 60 110 50 128 50 C146 50 160 60 160 90 Q128 80 96 90 Z" fill="#DCE1E3"/>
-    <!-- wise long white beard -->
-    <path d="M106 108 C106 170 128 185 128 185 C128 185 150 170 150 108 Z" fill="#EBF0F2"/>
-    <!-- golden spectacles -->
-    <circle cx="118" cy="95" r="9" fill="none" stroke="#D4A346" stroke-width="3"/>
-    <circle cx="138" cy="95" r="9" fill="none" stroke="#D4A346" stroke-width="3"/>
-    <line x1="127" y1="95" x2="129" y2="95" stroke="#D4A346" stroke-width="3"/>
+  <defs>
+    <radialGradient id="elder-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#2c2218"/>
+      <stop offset="100%" stop-color="#090d18"/>
+    </radialGradient>
+    <radialGradient id="elder-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="elder-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fcd34d" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="elder-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="elder-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .elder-p-float { animation: elder-p-float 3.8s ease-in-out infinite; }
+    @keyframes elder-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#elder-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#elder-p-glow)"/>
+  <g clip-path="url(#elder-p-clip)">
+    
+      <g class="elder-p-float">
+        <path d="M36 272 C40 194 78 154 128 150 C178 154 216 194 220 272 Z" fill="#473325" stroke="#fcd34d" stroke-opacity="0.35" stroke-width="1.2"/>
+        <path d="M102 152 L128 214 L154 152 Z" fill="#78350f"/>
+        <rect x="115" y="116" width="26" height="36" rx="8" fill="#c7956d"/>
+        <circle cx="128" cy="92" r="31" fill="#dba980"/>
+        <path d="M98 100 C98 134 112 152 128 156 C144 152 158 134 158 100 C146 112 110 112 98 100 Z" fill="#e2e8f0"/>
+        <path d="M96 82 C98 54 112 46 128 46 C144 46 158 54 160 82 C148 68 108 68 96 82 Z" fill="#cbd5e1"/>
+        <line x1="184" y1="140" x2="184" y2="246" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="184" cy="136" r="7" fill="url(#elder-p-gold)"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#elder-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#fcd34d" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

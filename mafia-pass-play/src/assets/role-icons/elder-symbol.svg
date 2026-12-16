@@ -1,10 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Elder scroll and gavel">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Elder Crown Seal">
   <title>Elder (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#F4EDE2"/>
-  <rect x="76" y="60" width="104" height="136" rx="12" fill="#E8D7BE" stroke="#8D6B4F" stroke-width="5"/>
-  <line x1="96" y1="90" x2="160" y2="90" stroke="#8D6B4F" stroke-width="4" stroke-linecap="round"/>
-  <line x1="96" y1="114" x2="160" y2="114" stroke="#8D6B4F" stroke-width="4" stroke-linecap="round"/>
-  <line x1="96" y1="138" x2="140" y2="138" stroke="#8D6B4F" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="128" cy="168" r="14" fill="#C99452"/>
-  <path d="M128 158 L133 176 L118 166 L138 166 L123 176 Z" fill="#fff"/>
+  <defs>
+    <radialGradient id="elder-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#2c2218"/>
+      <stop offset="100%" stop-color="#090d18"/>
+    </radialGradient>
+    <radialGradient id="elder-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="elder-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fcd34d" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="elder-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="elder-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .elder-s-float { animation: elder-s-float 3.8s ease-in-out infinite; }
+    @keyframes elder-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#elder-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#elder-s-glow)"/>
+  <g clip-path="url(#elder-s-clip)">
+    
+      <g class="elder-s-float">
+        <path d="M72 158 L84 94 L112 118 L128 80 L144 118 L172 94 L184 158 Z" fill="url(#elder-s-gold)"/>
+        <rect x="72" y="164" width="112" height="14" rx="5" fill="#b45309" stroke="#fde68a" stroke-width="1.5"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#elder-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#fcd34d" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

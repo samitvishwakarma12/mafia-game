@@ -1,17 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Necromancer Skull and Spectral Flames">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Necromancer Spectral Flame">
   <title>Necromancer (symbol)</title>
-  <circle cx="128" cy="128" r="120" fill="#EFE8F6"/>
-  <!-- Spectral flames -->
-  <path d="M128 42 C108 72 88 96 88 128 C88 158 106 182 128 182 C150 182 168 158 168 128 C168 96 148 72 128 42 Z" fill="#8844C2" opacity="0.3"/>
-  <!-- Arcane skull -->
-  <path d="M96 112 C96 86 110 74 128 74 C146 74 160 86 160 112 C160 134 150 146 146 156 L110 156 C106 146 96 134 96 112 Z" fill="#D9CBE6"/>
-  <rect x="114" y="156" width="28" height="16" rx="2" fill="#D9CBE6"/>
-  <!-- Eye sockets & nose -->
-  <circle cx="114" cy="116" r="8" fill="#431E63"/>
-  <circle cx="142" cy="116" r="8" fill="#431E63"/>
-  <polygon points="128,128 124,136 132,136" fill="#431E63"/>
-  <!-- Teeth lines -->
-  <line x1="120" y1="156" x2="120" y2="170" stroke="#431E63" stroke-width="2"/>
-  <line x1="128" y1="156" x2="128" y2="170" stroke="#431E63" stroke-width="2"/>
-  <line x1="136" y1="156" x2="136" y2="170" stroke="#431E63" stroke-width="2"/>
+  <defs>
+    <radialGradient id="necro-s-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#27143d"/>
+      <stop offset="100%" stop-color="#080714"/>
+    </radialGradient>
+    <radialGradient id="necro-s-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="necro-s-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="necro-s-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="necro-s-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .necro-s-float { animation: necro-s-float 3.8s ease-in-out infinite; }
+    @keyframes necro-s-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#necro-s-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#necro-s-glow)"/>
+  <g clip-path="url(#necro-s-clip)">
+    
+      <g class="necro-s-float">
+        <circle cx="128" cy="132" r="54" fill="none" stroke="#c084fc" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 6"/>
+        <path d="M128 62 C158 96 168 128 156 158 C148 176 136 184 128 184 C120 184 108 176 100 158 C88 128 98 96 128 62 Z" fill="#a855f7" fill-opacity="0.35" stroke="#e9d5ff" stroke-width="3"/>
+        <path d="M128 96 C142 116 146 136 138 152 C133 160 123 160 118 152 C110 136 114 116 128 96 Z" fill="#e879f9"/>
+      </g>
+  </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#necro-s-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#c084fc" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

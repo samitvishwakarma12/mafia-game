@@ -1,19 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Necromancer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mafia Necromancer">
   <title>Necromancer (personified)</title>
-  <defs><clipPath id="necp-clip"><circle cx="128" cy="128" r="120"/></clipPath></defs>
-  <circle cx="128" cy="128" r="120" fill="#EFE8F6"/>
-  <g clip-path="url(#necp-clip)">
-    <!-- dark occult cowl -->
-    <path d="M40 270 C40 196 78 154 128 150 C178 154 216 196 216 270 Z" fill="#2E1B42"/>
-    <!-- neck + head -->
-    <rect x="115" y="118" width="26" height="40" rx="8" fill="#D2A57D"/>
-    <circle cx="128" cy="96" r="32" fill="#E3B98F"/>
-    <!-- sorcerer hood -->
-    <path d="M84 94 C84 46 104 36 128 36 C152 36 172 46 172 94 C172 136 156 142 128 142 C100 142 84 136 84 94 Z" fill="#4B2A6B"/>
-    <!-- shadowy void -->
-    <ellipse cx="128" cy="96" rx="26" ry="24" fill="#180C24" opacity="0.95"/>
-    <!-- cyan glowing spectral eyes -->
-    <ellipse cx="118" cy="96" rx="5" ry="3" fill="#00E5FF"/>
-    <ellipse cx="138" cy="96" rx="5" ry="3" fill="#00E5FF"/>
+  <defs>
+    <radialGradient id="necro-p-bg" cx="50%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#27143d"/>
+      <stop offset="100%" stop-color="#080714"/>
+    </radialGradient>
+    <radialGradient id="necro-p-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="necro-p-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="necro-p-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c2"/>
+      <stop offset="50%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#b97214"/>
+    </linearGradient>
+    <clipPath id="necro-p-clip">
+      <circle cx="128" cy="128" r="114"/>
+    </clipPath>
+  </defs>
+  <style>
+    .necro-p-float { animation: necro-p-float 3.8s ease-in-out infinite; }
+    @keyframes necro-p-float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+    
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <circle cx="128" cy="128" r="120" fill="url(#necro-p-bg)"/>
+  <circle cx="128" cy="128" r="116" fill="url(#necro-p-glow)"/>
+  <g clip-path="url(#necro-p-clip)">
+    
+      <g class="necro-p-float">
+        <path d="M34 272 C38 190 78 148 128 146 C178 148 218 190 222 272 Z" fill="#1a102b" stroke="#c084fc" stroke-opacity="0.35" stroke-width="1.4"/>
+        <path d="M92 152 L128 206 L164 152" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+        <path d="M84 100 C84 44 106 32 128 32 C150 32 172 44 172 100 L158 142 L98 142 Z" fill="#24153d" stroke="#a855f7" stroke-opacity="0.5" stroke-width="1.5"/>
+        <ellipse cx="128" cy="96" rx="25" ry="26" fill="#0a0614"/>
+        <circle cx="119" cy="94" r="3.5" fill="#e879f9"/>
+        <circle cx="137" cy="94" r="3.5" fill="#e879f9"/>
+        <circle cx="182" cy="148" r="14" fill="#a855f7" opacity="0.28"/>
+        <path d="M182 128 C190 138 192 150 182 158 C172 150 174 138 182 128 Z" fill="#e879f9"/>
+      </g>
   </g>
+  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#necro-p-rim)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="111" fill="none" stroke="#c084fc" stroke-opacity="0.22" stroke-width="1"/>
 </svg>

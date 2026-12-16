@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Mafia Crest">
+  <defs>
+    <linearGradient id="fav-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172442"/>
+      <stop offset="100%" stop-color="#070d1a"/>
+    </linearGradient>
+    <linearGradient id="fav-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe599"/>
+      <stop offset="55%" stop-color="#f4b952"/>
+      <stop offset="100%" stop-color="#c97f1d"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#fav-bg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="none" stroke="url(#fav-gold)" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Fedora -->
+  <path d="M18 32 C18 19 24 14 32 14 C40 14 46 19 46 32 Z" fill="#101728" stroke="url(#fav-gold)" stroke-width="1.4"/>
+  <path d="M18.5 27 Q32 32 45.5 27 L46 32 Q32 37 18 32 Z" fill="#e63946"/>
+  <ellipse cx="32" cy="33" rx="22" ry="4.5" fill="#090f1c" stroke="url(#fav-gold)" stroke-width="1.4"/>
+  <!-- M monogram -->
+  <path d="M17 51 V39 H23 L32 46 L41 39 H47 V51 H42 V44.5 L32 51 L22 44.5 V51 Z" fill="url(#fav-gold)"/>
+</svg>

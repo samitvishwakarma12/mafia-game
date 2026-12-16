@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ErrorMessage from "../common/ErrorMessage";
 import { roleRegistry } from "../../game/registry/RoleRegistry";
+import { triggerHaptic } from "../../utils/haptics";
 
 export default function Voting({
   alivePlayers,
@@ -19,6 +20,7 @@ export default function Voting({
   const isHacker = voter.roleId === "hacker";
 
   const handleHackerSelect = (targetId) => {
+    triggerHaptic("warning");
     setHackerTarget(targetId);
     if (onDayHack) {
       onDayHack(targetId);
@@ -106,7 +108,10 @@ export default function Voting({
                   ? "target-option daytime-target selected"
                   : "target-option daytime-target"
               }
-              onClick={() => setSelectedTarget(player.id)}
+              onClick={() => {
+                triggerHaptic("select");
+                setSelectedTarget(player.id);
+              }}
             >
               <span>👤 {player.name}</span>
 
@@ -123,7 +128,10 @@ export default function Voting({
             ? "target-option daytime-abstain selected"
             : "target-option daytime-abstain"
         }
-        onClick={() => setSelectedTarget("")}
+        onClick={() => {
+          triggerHaptic("tap");
+          setSelectedTarget("");
+        }}
       >
         💤 No vote (Abstain)
       </button>

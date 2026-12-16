@@ -1,10 +1,9 @@
 /**
  * @file RoleDistributionService.js
- * @description Domain service handling balanced automatic and customizable manual role distribution.
+ * @description Domain service handling balanced automatic role distribution.
  */
 
 import { Player } from "../models/Player.js";
-import { roleRegistry } from "../registry/RoleRegistry.js";
 
 function shuffle(array) {
   const result = [...array];
@@ -18,6 +17,9 @@ function shuffle(array) {
 export class RoleDistributionService {
   /**
    * Generates a balanced list of roles based on total player count.
+   * Assigns up to 33% (rounded up) Mafia roles, capped so Town always
+   * starts with a strict majority.
+   *
    * @param {number} playerCount
    * @returns {string[]} Shuffled role IDs
    */
@@ -26,7 +28,11 @@ export class RoleDistributionService {
       throw new Error("A minimum of 4 players is required.");
     }
 
-    const mafiaCount = Math.max(1, Math.floor(playerCount / 4));
+    // 33% rounded up, capped below half so Mafia does not win at start
+    const mafiaCount = Math.min(
+      Math.floor((playerCount - 1) / 2),
+      Math.max(1, Math.ceil(playerCount * 0.33))
+    );
     const mafiaSpecialPool = ["spy", "hacker", "necromancer"];
     const selectedMafiaRoles = ["mafia"];
 
@@ -71,87 +77,12 @@ export class RoleDistributionService {
   }
 
   /**
-   * Generates a role list matching user-configured min and max limits.
-   * @param {number} playerCount
-   * @param {Record<string, { min: number, max: number }>} roleLimits
-   * @returns {string[]} Shuffled role IDs
-   */
-  distributeManual(playerCount, roleLimits) {
-    const allRoles = roleRegistry.getAll();
-    const counts = {};
-    let assigned = 0;
-
-    for (const role of allRoles) {
-      const limits = roleLimits[role.id] ?? { min: 0, max: 0 };
-      const { min = 0, max = 0 } = limits;
-
-      if (
-        !Number.isInteger(min) ||
-        !Number.isInteger(max) ||
-        min < 0 ||
-        max < min ||
-        max > playerCount
-      ) {
-        throw new Error(`Invalid limits configured for ${role.name}.`);
-      }
-
-      counts[role.id] = min;
-      assigned += min;
-    }
-
-    const totalMafiaMin = allRoles
-      .filter(r => r.isMafia())
-      .reduce((sum, r) => sum + (counts[r.id] || 0), 0);
-
-    if (totalMafiaMin < 1 && (!roleLimits.mafia || roleLimits.mafia.max < 1)) {
-      throw new Error("At least one Mafia member is required.");
-    }
-
-    if (assigned > playerCount) {
-      throw new Error("The minimum role counts exceed the player count.");
-    }
-
-    const maximumCapacity = allRoles.reduce(
-      (sum, role) => sum + (roleLimits[role.id]?.max ?? 0),
-      0
-    );
-
-    if (maximumCapacity < playerCount) {
-      throw new Error("The maximum role counts cannot accommodate all players.");
-    }
-
-    while (assigned < playerCount) {
-      const availableRoles = allRoles
-        .map(r => r.id)
-        .filter(id => (counts[id] || 0) < (roleLimits[id]?.max ?? 0));
-
-      if (availableRoles.length === 0) {
-        throw new Error("Unable to fill all player positions with current limits.");
-      }
-
-      const selectedId = availableRoles[Math.floor(Math.random() * availableRoles.length)];
-      counts[selectedId] = (counts[selectedId] || 0) + 1;
-      assigned++;
-    }
-
-    const roleList = Object.entries(counts).flatMap(
-      ([roleId, count]) => Array(count).fill(roleId)
-    );
-
-    return shuffle(roleList);
-  }
-
-  /**
-   * Instantiates Player models from names and assigns them roles.
+   * Instantiates Player models from names and assigns them balanced roles.
    * @param {string[]} names - Player names
-   * @param {'automatic'|'manual'} assignmentMode
-   * @param {Record<string, { min: number, max: number }>} roleLimits
    * @returns {Player[]}
    */
-  createPlayers(names, assignmentMode, roleLimits) {
-    const roleList = assignmentMode === "manual"
-      ? this.distributeManual(names.length, roleLimits)
-      : this.distributeAutomatic(names.length);
+  createPlayers(names) {
+    const roleList = this.distributeAutomatic(names.length);
 
     const players = names.map((name, index) => new Player({
       id: `player-${index + 1}`,

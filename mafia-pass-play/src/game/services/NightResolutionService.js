@@ -56,7 +56,7 @@ export class NightResolutionService {
         hackedPlayerIds.add(a.targetId);
         const target = players.find(p => p.id === a.targetId);
         if (target) {
-          notifications.push(`💻 Hacker cyber-attacked ${target.name}, disabling their night abilities.`);
+          notifications.push(`💻 Hacker blocked ${target.name}'s night ability.`);
         }
       });
 
@@ -66,8 +66,8 @@ export class NightResolutionService {
         privateResults.push({
           playerId: a.playerId,
           type: "blocked",
-          title: "⚠️ SYSTEM COMPROMISED",
-          message: "You were hacked by the Mafia's Hacker! Your night action was completely disabled tonight."
+          title: "⚠️ ACTION BLOCKED",
+          message: "You were hacked. Your night ability was disabled tonight."
         });
         return false;
       }
@@ -121,15 +121,15 @@ export class NightResolutionService {
           privateResults.push({
             playerId: action.playerId,
             type: "psychicBurn",
-            title: "🔮 PSYCHIC SOUL BURN",
+            title: "🔮 PSYCHIC ROLE REVEAL",
             targetName: target.name,
             roleName: targetRole?.name ?? "Unknown",
-            message: `🔥 Soul Revelation: You channeled ${target.name}'s spirit. In life, they were the ${targetRole?.name ?? "Unknown"}.`
+            message: `${target.name}'s role was ${targetRole?.name ?? "Unknown"}.`
           });
-          notifications.push(`🔥 The Psychic burned the soul of ${target.name} to reveal their identity.`);
+          notifications.push(`🔥 Psychic revealed ${target.name}'s role.`);
         } else {
           revivedPlayerIds.add(target.id);
-          notifications.push(`✨ Miraculous Resurrection! ${target.name} was brought back from the dead by the Psychic!`);
+          notifications.push(`✨ Psychic revived ${target.name}.`);
         }
       });
 
@@ -148,8 +148,8 @@ export class NightResolutionService {
             targetName: target.name,
             isMafia,
             message: isMafia
-              ? `⚠️ GUILTY: ${target.name} belongs to the Mafia syndicate!`
-              : `✅ INNOCENT: ${target.name} does NOT belong to the Mafia.`
+              ? `⚠️ MAFIA: ${target.name} is on the Mafia team.`
+              : `✅ NOT MAFIA: ${target.name} is not on the Mafia team.`
           });
         }
       });
@@ -174,10 +174,10 @@ export class NightResolutionService {
           privateResults.push({
             playerId: a.playerId,
             type: "spyReport",
-            title: "🕶️ SPY INFILTRATION REPORT",
+            title: "🕶️ SPY REPORT",
             targetName: target.name,
             roleName,
-            message: `🎯 Target Identified: ${target.name} is a ${roleName} (${team.toUpperCase()}). Intel is shared with the Mafia.`
+            message: `${target.name} is ${roleName} (${team.toUpperCase()}). Shared with the Mafia team.`
           });
         }
       });
@@ -198,12 +198,12 @@ export class NightResolutionService {
           privateResults.push({
             playerId: detAction.playerId,
             type: "detectiveReport",
-            title: "🕵️ DETECTIVE STAKEOUT",
+            title: "🕵️ DETECTIVE REPORT",
             targetName: watchedTarget.name,
             visitors,
             message: visitors.length > 0
-              ? `🕵️ Stakeout Report: You saw [${visitors.join(", ")}] visit or target ${watchedTarget.name} tonight.`
-              : `🕵️ Stakeout Report: No one visited or targeted ${watchedTarget.name} tonight.`
+              ? `Targeted ${watchedTarget.name}: ${visitors.join(", ")}.`
+              : `No one targeted ${watchedTarget.name} last night.`
           });
         }
       });
@@ -271,7 +271,7 @@ export class NightResolutionService {
       if (initialTarget.roleId === "best_friends" && initialTarget.partnerId) {
         const partner = players.find(p => p.id === initialTarget.partnerId);
         if (partner && partner.alive) {
-          notifications.push(`🤝 Sacrificial Bond: ${initialTarget.name} was targeted, but their best friend ${partner.name} sacrificed themselves instead!`);
+          notifications.push(`🤝 Best Friends: ${initialTarget.name} was attacked, so ${partner.name} was eliminated instead.`);
           targetId = partner.id;
         }
       }
@@ -288,7 +288,7 @@ export class NightResolutionService {
       // Nurse 50% backup on Doctor
       if (targetId === doctorWithNurseShieldId && Math.random() < 0.5) {
         savedPlayerNames.push(finalTarget.name);
-        notifications.push(`💉 The Nurse intervened just in time to save Doctor ${finalTarget.name}!`);
+        notifications.push(`💉 Nurse protected Doctor ${finalTarget.name} from an attack.`);
         return;
       }
 
@@ -296,7 +296,7 @@ export class NightResolutionService {
       if (finalTarget.roleId === "soldier" && !finalTarget.shieldUsed && !soldierShieldsBroken.has(targetId)) {
         soldierShieldsBroken.add(targetId);
         savedPlayerNames.push(finalTarget.name);
-        notifications.push(`🛡️ Soldier ${finalTarget.name}'s tactical armor absorbed the lethal attack! Shield is now broken.`);
+        notifications.push(`🛡️ Soldier ${finalTarget.name} survived an attack using their armor (armor broken).`);
         return;
       }
 
