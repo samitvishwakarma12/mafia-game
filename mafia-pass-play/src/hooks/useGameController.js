@@ -37,6 +37,7 @@ export function useGameController(initialPlayers) {
 
   // Night results and private results
   const [nightResult, setNightResult] = useState(null);
+  const [chronicle, setChronicle] = useState([]);
   const [privateResults, setPrivateResults] = useState([]);
   const [privateIndex, setPrivateIndex] = useState(0);
 
@@ -164,6 +165,34 @@ export function useGameController(initialPlayers) {
 
     setPrivateResults([]);
     setPrivateIndex(0);
+
+    const nightEntries = [];
+    if (result.eliminated?.length > 0) {
+      result.eliminated.forEach((p) => {
+        nightEntries.push({
+          round,
+          phase: "night",
+          kind: "elimination",
+          text: `${p.name} was eliminated during the night.`
+        });
+      });
+    } else {
+      nightEntries.push({
+        round,
+        phase: "night",
+        kind: "safe",
+        text: "No one was eliminated during the night."
+      });
+    }
+    if (result.savedPlayerName) {
+      nightEntries.push({
+        round,
+        phase: "night",
+        kind: "save",
+        text: `${result.savedPlayerName} was protected and survived an attack.`
+      });
+    }
+    setChronicle((prev) => [...nightEntries, ...prev]);
 
     triggerHaptic(result.eliminated?.length > 0 ? "elimination" : "confirm");
     setPhase("night-summary");
@@ -332,6 +361,28 @@ export function useGameController(initialPlayers) {
     setPlayers(result.players);
     setVoteResult(result);
 
+    const voteEntry = result.eliminated
+      ? {
+          round,
+          phase: "day",
+          kind: "elimination",
+          text: `${result.eliminated.name} was eliminated by town vote.`
+        }
+      : result.specialImmunity
+      ? {
+          round,
+          phase: "day",
+          kind: "save",
+          text: result.specialImmunity.message
+        }
+      : {
+          round,
+          phase: "day",
+          kind: "tie",
+          text: "Town vote ended in a tie. No one was eliminated."
+        };
+    setChronicle((prev) => [voteEntry, ...prev]);
+
     const gameWinner = gameEngine.getWinner(result.players);
 
     if (gameWinner) {
@@ -442,6 +493,7 @@ export function useGameController(initialPlayers) {
     hackPlayerInDaytime,
 
     nightResult,
+    chronicle,
     timeLeft,
     timerActive,
     voteResult,

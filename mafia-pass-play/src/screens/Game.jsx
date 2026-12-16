@@ -1,9 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./Game.css";
 import { useGameController } from "../hooks/useGameController";
 import { playMusicTheme } from "../utils/music";
+import { triggerHaptic } from "../utils/haptics";
 
 import GameHeader from "../components/common/GameHeader";
+import {
+  ChroniclePanel,
+  PhaseTimeline,
+  RosterPanel
+} from "../components/gameplay/GameHudPanels";
 import ActionHandoff from "../components/gameplay/ActionHandoff";
 import NightAction from "../components/gameplay/NightAction";
 import PrivateResult from "../components/gameplay/PrivateResult";
@@ -14,8 +20,9 @@ import Voting from "../components/gameplay/Voting";
 import VoteSummary from "../components/gameplay/VoteSummary";
 import GameOver from "../components/gameplay/GameOver";
 
-function Game({ settings, initialPlayers, onBack }) {
+function Game({ settings: _settings, initialPlayers, onBack }) {
   const game = useGameController(initialPlayers);
+  const [mobileHudTab, setMobileHudTab] = useState("stage");
 
   const isDaytimePhase = [
     "night-summary",
@@ -35,6 +42,49 @@ function Game({ settings, initialPlayers, onBack }) {
       playMusicTheme("night");
     }
   }, [game.phase, game.winner, isDaytimePhase]);
+
+  const canQuickSelect = game.phase === "action" || game.phase === "vote";
+
+  const eligibleIds = useMemo(() => {
+    if (game.phase === "action") {
+      return new Set(game.eligibleTargets.map((p) => p.id));
+    }
+    if (game.phase === "vote") {
+      return new Set(
+        game.alivePlayers
+          .filter((p) => p.id !== game.currentVoter?.id)
+          .map((p) => p.id)
+      );
+    }
+    return new Set();
+  }, [game.phase, game.eligibleTargets, game.alivePlayers, game.currentVoter]);
+
+  const handleQuickSelect = (targetId) => {
+    if (game.phase === "action") {
+      game.setSelectedTarget(targetId);
+      game.setActionAbstained(false);
+    } else if (game.phase === "vote") {
+      game.setSelectedTarget(targetId);
+    }
+  };
+
+  const turnProgress = useMemo(() => {
+    if (game.phase === "action-handoff" || game.phase === "action" || game.phase === "private-result") {
+      return {
+        label: "Night Turn",
+        current: game.safeTurnIndex + 1,
+        total: game.alivePlayers.length
+      };
+    }
+    if (game.phase === "vote-handoff" || game.phase === "vote") {
+      return {
+        label: "Ballot Turn",
+        current: game.safeVoteIndex + 1,
+        total: game.alivePlayers.length
+      };
+    }
+    return null;
+  }, [game.phase, game.safeTurnIndex, game.safeVoteIndex, game.alivePlayers.length]);
 
   let phaseContent = null;
 
@@ -155,16 +205,74 @@ function Game({ settings, initialPlayers, onBack }) {
   }
 
   return (
-    <main className={isDaytimePhase ? "game-page daytime-page-bg" : "game-page"}>
+    <main className={`game-page ${isDaytimePhase ? "daytime-page-bg" : ""}`}>
       <GameHeader
         isDaytimePhase={isDaytimePhase}
+        phase={game.phase}
         round={game.round}
         aliveCount={game.alivePlayers.length}
+        totalCount={game.players.length}
+        onBack={onBack}
       />
 
-      <div className="game-container">
-        <div key={game.phase} className="game-phase-screen">
-          {phaseContent}
+      <div className="hud-shell">
+        <PhaseTimeline phase={game.phase} />
+
+        <div className="hud-mobile-switcher" role="tablist" aria-label="HUD View">
+          {[
+            { id: "stage", label: "Active Turn" },
+            { id: "roster", label: `Roster (${game.alivePlayers.length})` },
+            { id: "chronicle", label: `Chronicle (${game.chronicle.length})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={mobileHudTab === tab.id}
+              className={`hud-mobile-tab ${mobileHudTab === tab.id ? "active" : ""}`}
+              onClick={() => {
+                triggerHaptic("tap");
+                setMobileHudTab(tab.id);
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className={`hud-grid mobile-tab-${mobileHudTab}`}>
+          <div className="hud-col-left">
+            <RosterPanel
+              players={game.players}
+              canQuickSelect={canQuickSelect}
+              eligibleIds={eligibleIds}
+              selectedTarget={game.selectedTarget}
+              currentActorId={
+                game.phase === "action"
+                  ? game.currentActionPlayer?.id
+                  : game.phase === "vote"
+                  ? game.currentVoter?.id
+                  : null
+              }
+              onQuickSelect={handleQuickSelect}
+            />
+          </div>
+
+          <section className="hud-col-center">
+            <div key={game.phase} className="game-phase-screen">
+              {phaseContent}
+            </div>
+          </section>
+
+          <div className="hud-col-right">
+            <ChroniclePanel
+              chronicle={game.chronicle}
+              phase={game.phase}
+              round={game.round}
+              turnProgress={turnProgress}
+              timeLeft={game.timeLeft}
+            />
+          </div>
         </div>
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import ErrorMessage from "../common/ErrorMessage";
 import { ROLE_ASSETS } from "../../game/roleAssets";
 import { roleRegistry } from "../../game/registry/RoleRegistry";
@@ -21,8 +22,6 @@ export default function NightAction({
   error,
   onSubmit
 }) {
-  if (!player || !role) return null;
-
   const abstainLabels = {
     mafiaVote: "Don't Kill Anyone",
     protect: "Don't heal anyone tonight",
@@ -38,8 +37,31 @@ export default function NightAction({
   };
 
   const canAbstain = Boolean(
-    abstainLabels[role.action?.type]
+    role && abstainLabels[role.action?.type]
   );
+
+  useEffect(() => {
+    if (!player || !role) return;
+    const onKeyDown = (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (!player.hacked && role.action) {
+        const num = Number(e.key);
+        if (num >= 1 && num <= 9 && eligibleTargets[num - 1]) {
+          triggerHaptic("select");
+          setSelectedTarget(eligibleTargets[num - 1].id);
+          setActionAbstained(false);
+        } else if (e.key === "0" && canAbstain) {
+          triggerHaptic("tap");
+          setSelectedTarget("");
+          setActionAbstained(true);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [player, role, eligibleTargets, canAbstain, setSelectedTarget, setActionAbstained]);
+
+  if (!player || !role) return null;
 
   const selectAbstain = () => {
     triggerHaptic("tap");
@@ -54,6 +76,7 @@ export default function NightAction({
   const selectedDeadRole = selectedDeadPlayer ? roleRegistry.get(selectedDeadPlayer.roleId) : null;
   const deadHasActiveAbility = selectedDeadRole?.action !== null;
   const alivePlayers = players.filter(p => p.alive);
+  const selectedTargetObj = players.find(p => p.id === selectedTarget);
 
   return (
     <section className="action-card">
@@ -195,15 +218,16 @@ export default function NightAction({
           )}
 
           {/* Target List */}
-          <div className="target-list">
+          <div className="target-list target-list-grid">
             {eligibleTargets.length === 0 ? (
               <div className="no-targets">
                 {isDeadTarget ? "No deceased players to target right now." : "No eligible targets available."}
               </div>
             ) : (
-              eligibleTargets.map(target => (
+              eligibleTargets.map((target, idx) => (
                 <button
                   key={target.id}
+                  type="button"
                   className={
                     selectedTarget === target.id
                       ? "target-option selected"
@@ -215,8 +239,11 @@ export default function NightAction({
                     setActionAbstained(false);
                   }}
                 >
-                  <span>{isDeadTarget ? "💀" : "👤"} {target.name}</span>
-                  {target.id === player.id ? " (Self)" : ""}
+                  <span className="target-option-main">
+                    {idx < 9 && <kbd className="target-hotkey">{idx + 1}</kbd>}
+                    <span>{isDeadTarget ? "💀" : "👤"} {target.name}</span>
+                  </span>
+                  {target.id === player.id && <span className="target-self-tag">Self</span>}
                 </button>
               ))
             )}
@@ -271,9 +298,25 @@ export default function NightAction({
 
       <ErrorMessage error={error} />
 
-      <button className="game-primary" onClick={onSubmit}>
-        Confirm & Hide Screen 🙈
-      </button>
+      <div className="hud-action-dock">
+        <div className="hud-selection-summary">
+          <span>SELECTION</span>
+          <strong>
+            {player.hacked
+              ? "Blocked (Hacked)"
+              : !role.action
+              ? "No night action"
+              : actionAbstained
+              ? "Abstain / Skip"
+              : selectedTargetObj
+              ? selectedTargetObj.name
+              : "Choose a target"}
+          </strong>
+        </div>
+        <button className="game-primary" onClick={onSubmit}>
+          Confirm &amp; Hide Screen 🙈
+        </button>
+      </div>
     </section>
   );
 }

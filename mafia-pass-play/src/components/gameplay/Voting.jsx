@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ErrorMessage from "../common/ErrorMessage";
-import { roleRegistry } from "../../game/registry/RoleRegistry";
 import { triggerHaptic } from "../../utils/haptics";
 
 export default function Voting({
@@ -14,10 +13,33 @@ export default function Voting({
   onSubmit
 }) {
   const [hackerTarget, setHackerTarget] = useState(dayHackedTargetId || "");
+  const isHacker = voter?.roleId === "hacker";
+
+  const votablePlayers = useMemo(
+    () => (voter ? alivePlayers.filter(player => player.id !== voter.id) : []),
+    [alivePlayers, voter]
+  );
+
+  useEffect(() => {
+    if (!voter) return;
+    const onKeyDown = (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      const num = Number(e.key);
+      if (num >= 1 && num <= 9 && votablePlayers[num - 1]) {
+        triggerHaptic("select");
+        setSelectedTarget(votablePlayers[num - 1].id);
+      } else if (e.key === "0") {
+        triggerHaptic("tap");
+        setSelectedTarget("");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [voter, votablePlayers, setSelectedTarget]);
+
   if (!voter) return null;
 
-  const role = roleRegistry.get(voter.roleId);
-  const isHacker = voter.roleId === "hacker";
+  const selectedPlayer = votablePlayers.find(p => p.id === selectedTarget);
 
   const handleHackerSelect = (targetId) => {
     triggerHaptic("warning");
@@ -97,12 +119,11 @@ export default function Voting({
         </div>
       </div>
 
-      <div className="target-list daytime-target-list">
-        {alivePlayers
-          .filter(player => player.id !== voter.id)
-          .map(player => (
+      <div className="target-list daytime-target-list target-list-grid">
+        {votablePlayers.map((player, idx) => (
             <button
               key={player.id}
+              type="button"
               className={
                 selectedTarget === player.id
                   ? "target-option daytime-target selected"
@@ -113,7 +134,10 @@ export default function Voting({
                 setSelectedTarget(player.id);
               }}
             >
-              <span>👤 {player.name}</span>
+              <span className="target-option-main">
+                {idx < 9 && <kbd className="target-hotkey">{idx + 1}</kbd>}
+                <span>👤 {player.name}</span>
+              </span>
 
               <span className="vote-selection-indicator">
                 {selectedTarget === player.id ? "✓" : ""}
@@ -123,6 +147,7 @@ export default function Voting({
       </div>
 
       <button
+        type="button"
         className={
           selectedTarget === ""
             ? "target-option daytime-abstain selected"
@@ -138,9 +163,15 @@ export default function Voting({
 
       <ErrorMessage error={error} />
 
-      <button className="game-primary daytime-btn" onClick={onSubmit}>
-        Submit Vote 🔒
-      </button>
+      <div className="hud-action-dock daytime-dock">
+        <div className="hud-selection-summary">
+          <span>BALLOT</span>
+          <strong>{selectedPlayer ? selectedPlayer.name : "Abstain (No Vote)"}</strong>
+        </div>
+        <button className="game-primary daytime-btn" onClick={onSubmit}>
+          Submit Vote 🔒
+        </button>
+      </div>
     </section>
   );
 }

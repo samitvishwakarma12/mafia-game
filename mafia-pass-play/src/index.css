@@ -97,3 +97,14 @@ button, input {
   font-size: 0.85rem;
   line-height: 1;
 }
+
+body[data-haptic="heavy"] .app {
+  animation: hapticHeavyImpulse 150ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes hapticHeavyImpulse {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2px, 1px, 0); }
+  50% { transform: translate3d(2px, -1px, 0); }
+  75% { transform: translate3d(-1px, 0, 0); }
+}

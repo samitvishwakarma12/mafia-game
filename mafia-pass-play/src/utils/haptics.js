@@ -6,18 +6,24 @@ export const HAPTIC_PATTERNS = {
   confirm: [20, 18, 28],
   reveal: [16, 26, 42],
   warning: [32, 28, 32, 28, 48],
+  error: [32, 28, 32, 28, 48],
   elimination: [55, 35, 85],
   victory: [28, 36, 28, 36, 65, 45, 105],
   tick: 6
 };
 
 const listeners = new Set();
+let hapticAudioCtx = null;
+let pulseTimer = null;
 
 export function isHapticsSupported() {
-  return (
+  const hasVibrate =
     typeof navigator !== "undefined" &&
-    typeof navigator.vibrate === "function"
-  );
+    typeof navigator.vibrate === "function";
+  const hasAudio =
+    typeof window !== "undefined" &&
+    Boolean(window.AudioContext || window.webkitAudioContext);
+  return hasVibrate || hasAudio;
 }
 
 export function getHapticsEnabled() {
@@ -41,8 +47,11 @@ export function setHapticsEnabled(enabled) {
   listeners.forEach((listener) => listener(next));
 
   if (next) {
-    triggerHaptic("select");
-  } else if (isHapticsSupported()) {
+    triggerHaptic("confirm");
+  } else if (
+    typeof navigator !== "undefined" &&
+    typeof navigator.vibrate === "function"
+  ) {
     try {
       navigator.vibrate(0);
     } catch {
@@ -58,16 +67,122 @@ export function subscribeHaptics(listener) {
   return () => listeners.delete(listener);
 }
 
+function getHapticAudioContext() {
+  if (typeof window === "undefined") return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!hapticAudioCtx) {
+    hapticAudioCtx = new Ctx();
+  }
+  if (hapticAudioCtx.state === "suspended") {
+    hapticAudioCtx.resume().catch(() => {});
+  }
+  return hapticAudioCtx;
+}
+
+function playTactileThump({
+  startFreq = 130,
+  endFreq = 65,
+  duration = 0.024,
+  volume = 0.16,
+  delay = 0,
+  type = "sine"
+}) {
+  const ctx = getHapticAudioContext();
+  if (!ctx || ctx.state !== "running") return;
+
+  const now = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), now + duration);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + duration + 0.01);
+}
+
+function triggerTactileAudio(type) {
+  switch (type) {
+    case "tick":
+      playTactileThump({ startFreq: 240, endFreq: 160, duration: 0.012, volume: 0.08 });
+      break;
+    case "tap":
+      playTactileThump({ startFreq: 150, endFreq: 85, duration: 0.018, volume: 0.14 });
+      break;
+    case "select":
+      playTactileThump({ startFreq: 185, endFreq: 95, duration: 0.022, volume: 0.18 });
+      break;
+    case "confirm":
+      playTactileThump({ startFreq: 140, endFreq: 70, duration: 0.024, volume: 0.2, delay: 0 });
+      playTactileThump({ startFreq: 180, endFreq: 95, duration: 0.028, volume: 0.22, delay: 0.048 });
+      break;
+    case "reveal":
+      playTactileThump({ startFreq: 110, endFreq: 75, duration: 0.025, volume: 0.18, delay: 0 });
+      playTactileThump({ startFreq: 190, endFreq: 135, duration: 0.036, volume: 0.22, delay: 0.055 });
+      break;
+    case "warning":
+    case "error":
+      playTactileThump({ startFreq: 105, endFreq: 55, duration: 0.035, volume: 0.24, delay: 0, type: "triangle" });
+      playTactileThump({ startFreq: 95, endFreq: 50, duration: 0.04, volume: 0.24, delay: 0.065, type: "triangle" });
+      break;
+    case "elimination":
+      playTactileThump({ startFreq: 90, endFreq: 38, duration: 0.065, volume: 0.3, delay: 0 });
+      playTactileThump({ startFreq: 68, endFreq: 32, duration: 0.08, volume: 0.26, delay: 0.08 });
+      break;
+    case "victory":
+      playTactileThump({ startFreq: 130, endFreq: 95, duration: 0.03, volume: 0.2, delay: 0 });
+      playTactileThump({ startFreq: 170, endFreq: 120, duration: 0.03, volume: 0.22, delay: 0.07 });
+      playTactileThump({ startFreq: 220, endFreq: 150, duration: 0.05, volume: 0.26, delay: 0.14 });
+      break;
+    default:
+      playTactileThump({});
+  }
+}
+
+function triggerVisualImpulse(type) {
+  if (typeof document === "undefined") return;
+  const heavyTypes = new Set(["elimination", "warning", "error", "victory"]);
+  const kind = heavyTypes.has(type) ? "heavy" : "soft";
+  document.body.dataset.haptic = kind;
+  if (pulseTimer) clearTimeout(pulseTimer);
+  pulseTimer = setTimeout(() => {
+    if (document.body.dataset.haptic === kind) {
+      delete document.body.dataset.haptic;
+    }
+  }, kind === "heavy" ? 160 : 90);
+}
+
 export function triggerHaptic(type = "tap") {
-  if (!getHapticsEnabled() || !isHapticsSupported()) {
+  if (!getHapticsEnabled()) {
     return false;
   }
 
   const pattern = HAPTIC_PATTERNS[type] ?? HAPTIC_PATTERNS.tap;
+  let vibrated = false;
 
-  try {
-    return navigator.vibrate(pattern);
-  } catch {
-    return false;
+  if (
+    typeof navigator !== "undefined" &&
+    typeof navigator.vibrate === "function"
+  ) {
+    try {
+      vibrated = navigator.vibrate(pattern);
+    } catch {
+      vibrated = false;
+    }
   }
+
+  // Always provide laptop-friendly tactile audio impulse + subtle visual feedback
+  triggerTactileAudio(type);
+  triggerVisualImpulse(type);
+
+  return vibrated || true;
 }

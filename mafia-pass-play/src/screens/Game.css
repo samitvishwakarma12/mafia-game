@@ -1001,3 +1001,630 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =========================================
+   MODIFIED TACTICAL NOIR HUD
+   ========================================= */
+
+.game-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-phase-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #cbd5e8;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(232, 218, 195, 0.14);
+}
+
+.game-status-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alive-chip {
+  color: #6ee7b7;
+}
+
+.dead-chip {
+  color: #fda4af;
+}
+
+.hud-exit-btn {
+  background: rgba(230, 57, 70, 0.14);
+  border: 1px solid rgba(230, 57, 70, 0.32);
+  color: #fda4af;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+}
+
+.hud-exit-btn:hover {
+  background: rgba(230, 57, 70, 0.26);
+}
+
+.hud-exit-btn:active {
+  transform: scale(0.95);
+}
+
+.hud-shell {
+  width: min(1320px, 95%);
+  margin: 20px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Phase Timeline Bar */
+.hud-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(9, 16, 32, 0.76);
+  border: 1px solid rgba(232, 218, 195, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.daytime-page-bg .hud-timeline {
+  background: rgba(255, 251, 242, 0.84);
+  border-color: rgba(180, 130, 50, 0.24);
+}
+
+.hud-timeline-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #8494b0;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.daytime-page-bg .hud-timeline-step {
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.hud-timeline-step.is-done {
+  color: #6ee7b7;
+  border-color: rgba(45, 212, 191, 0.2);
+}
+
+.daytime-page-bg .hud-timeline-step.is-done {
+  color: #0f766e;
+  border-color: rgba(15, 118, 110, 0.22);
+}
+
+.hud-timeline-step.is-active {
+  color: #ffd57a;
+  background: rgba(244, 185, 82, 0.15);
+  border-color: rgba(244, 185, 82, 0.45);
+  box-shadow: 0 0 18px rgba(244, 185, 82, 0.18);
+}
+
+.daytime-page-bg .hud-timeline-step.is-active {
+  color: #92400e;
+  background: rgba(244, 185, 82, 0.28);
+  border-color: rgba(217, 119, 6, 0.5);
+}
+
+/* 3-Column Tactical Grid */
+.hud-grid {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 280px;
+  gap: 18px;
+  align-items: start;
+}
+
+.hud-panel {
+  background: linear-gradient(160deg, rgba(12, 22, 42, 0.86), rgba(7, 13, 27, 0.92));
+  border: 1px solid rgba(232, 218, 195, 0.15);
+  border-radius: 20px;
+  padding: 18px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 42px rgba(3, 6, 14, 0.45);
+  position: sticky;
+  top: 86px;
+}
+
+.daytime-page-bg .hud-panel {
+  background: linear-gradient(160deg, rgba(255, 252, 245, 0.9), rgba(249, 241, 224, 0.94));
+  border-color: rgba(180, 130, 50, 0.24);
+  color: #1e293b;
+  box-shadow: 0 16px 36px rgba(100, 70, 20, 0.14);
+}
+
+.hud-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hud-panel-eyebrow {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #f4b952;
+  margin-bottom: 2px;
+}
+
+.daytime-page-bg .hud-panel-eyebrow {
+  color: #b45309;
+}
+
+.hud-panel-head h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+}
+
+.hud-count-badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(244, 185, 82, 0.14);
+  color: #ffd57a;
+  border: 1px solid rgba(244, 185, 82, 0.3);
+}
+
+.daytime-page-bg .hud-count-badge {
+  color: #92400e;
+  background: rgba(244, 185, 82, 0.24);
+}
+
+.hud-filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.hud-filter-pill {
+  flex: 1;
+  padding: 6px 6px;
+  border-radius: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid rgba(232, 218, 195, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9fb0cc;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.daytime-page-bg .hud-filter-pill {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.04);
+  color: #475569;
+}
+
+.hud-filter-pill.active {
+  background: rgba(244, 185, 82, 0.16);
+  border-color: rgba(244, 185, 82, 0.45);
+  color: #ffd57a;
+}
+
+.daytime-page-bg .hud-filter-pill.active {
+  color: #92400e;
+  background: rgba(244, 185, 82, 0.3);
+}
+
+.hud-quick-hint {
+  font-size: 0.72rem;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+}
+
+.daytime-page-bg .hud-quick-hint {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.hud-roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 56vh;
+  overflow-y: auto;
+}
+
+.hud-roster-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(232, 218, 195, 0.1);
+  background: rgba(9, 16, 32, 0.55);
+  color: #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: default;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+
+.daytime-page-bg .hud-roster-item {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #1e293b;
+}
+
+.hud-roster-item.is-selectable {
+  cursor: pointer;
+}
+
+.hud-roster-item.is-selectable:hover {
+  border-color: rgba(244, 185, 82, 0.5);
+  transform: translateX(2px);
+}
+
+.hud-roster-item.is-selected {
+  border-color: #f4b952;
+  background: rgba(244, 185, 82, 0.18);
+  color: #ffd57a;
+}
+
+.daytime-page-bg .hud-roster-item.is-selected {
+  background: rgba(244, 185, 82, 0.28);
+  color: #78350f;
+}
+
+.hud-roster-item.is-dead {
+  opacity: 0.52;
+  text-decoration: line-through;
+}
+
+.hud-roster-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #2dd4bf;
+}
+
+.hud-roster-item.is-dead .hud-roster-dot {
+  background: #f43f5e;
+}
+
+.hud-roster-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-roster-state {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+/* Telemetry & Chronicle */
+.hud-progress-card {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(232, 218, 195, 0.12);
+  margin-bottom: 14px;
+}
+
+.daytime-page-bg .hud-progress-card {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.hud-progress-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  margin-bottom: 7px;
+}
+
+.hud-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.daytime-page-bg .hud-progress-track {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.hud-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f4b952, #ffd57a);
+  transition: width 0.25s ease;
+}
+
+.hud-timer-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(244, 185, 82, 0.16);
+  border: 1px solid rgba(244, 185, 82, 0.35);
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+}
+
+.hud-chronicle-head {
+  margin-bottom: 8px;
+}
+
+.hud-chronicle-empty {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #8b9bb4;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(232, 218, 195, 0.16);
+}
+
+.daytime-page-bg .hud-chronicle-empty {
+  color: #64748b;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+.hud-chronicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.hud-chronicle-item {
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: rgba(9, 16, 32, 0.55);
+  border-left: 3px solid #64748b;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.daytime-page-bg .hud-chronicle-item {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.hud-chronicle-item.elimination {
+  border-left-color: #e63946;
+}
+
+.hud-chronicle-item.save {
+  border-left-color: #2dd4bf;
+}
+
+.hud-chronicle-item.safe {
+  border-left-color: #f4b952;
+}
+
+.hud-chronicle-tag {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  opacity: 0.75;
+  margin-bottom: 3px;
+}
+
+.hud-chronicle-item p {
+  margin: 0;
+}
+
+/* Easier Option Selection Grid & Sticky Action Dock */
+.target-list-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.target-option-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.target-hotkey {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(232, 218, 195, 0.2);
+  color: #ffd57a;
+  flex-shrink: 0;
+}
+
+.daytime-page-bg .target-hotkey {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #92400e;
+}
+
+.target-self-tag {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.hud-action-dock {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(8, 14, 28, 0.92);
+  border: 1px solid rgba(244, 185, 82, 0.35);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px rgba(2, 6, 14, 0.55);
+}
+
+.hud-action-dock .game-primary {
+  width: auto;
+  margin-top: 0;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+.hud-action-dock.daytime-dock {
+  background: rgba(255, 251, 242, 0.95);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #1e293b;
+}
+
+.hud-selection-summary {
+  text-align: left;
+  min-width: 0;
+}
+
+.hud-selection-summary span {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #f4b952;
+}
+
+.hud-action-dock.daytime-dock .hud-selection-summary span {
+  color: #b45309;
+}
+
+.hud-selection-summary strong {
+  display: block;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mobile Switcher */
+.hud-mobile-switcher {
+  display: none;
+  gap: 8px;
+}
+
+.hud-mobile-tab {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(232, 218, 195, 0.16);
+  background: rgba(9, 16, 32, 0.72);
+  color: #b5c0d4;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.daytime-page-bg .hud-mobile-tab {
+  background: rgba(255, 251, 242, 0.85);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #475569;
+}
+
+.hud-mobile-tab.active {
+  border-color: #f4b952;
+  background: rgba(244, 185, 82, 0.18);
+  color: #ffd57a;
+}
+
+.daytime-page-bg .hud-mobile-tab.active {
+  color: #92400e;
+  background: rgba(244, 185, 82, 0.3);
+}
+
+@media (max-width: 1080px) {
+  .hud-grid {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .hud-col-right {
+    grid-column: 1 / -1;
+  }
+  .hud-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 780px) {
+  .hud-mobile-switcher {
+    display: flex;
+  }
+  .hud-timeline-label {
+    display: none;
+  }
+  .hud-grid {
+    grid-template-columns: 1fr;
+  }
+  .hud-grid.mobile-tab-stage .hud-col-left,
+  .hud-grid.mobile-tab-stage .hud-col-right {
+    display: none;
+  }
+  .hud-grid.mobile-tab-roster .hud-col-center,
+  .hud-grid.mobile-tab-roster .hud-col-right {
+    display: none;
+  }
+  .hud-grid.mobile-tab-chronicle .hud-col-center,
+  .hud-grid.mobile-tab-chronicle .hud-col-left {
+    display: none;
+  }
+  .target-list-grid {
+    grid-template-columns: 1fr;
+  }
+  .hud-action-dock {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hud-action-dock .game-primary {
+    width: 100%;
+  }
+  .game-phase-pill,
+  .game-status-chips {
+    display: none;
+  }
+}
