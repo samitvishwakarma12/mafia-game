@@ -1,10 +1,24 @@
 export const CHANGELOG_ENTRIES = [
   {
+    version: "1.6.0",
+    date: "2026-12-16",
+    title: "Redesigned 4-Act 3D Noir Landing Experience",
+    category: "features",
+    commits: ["HEAD"],
+    summary:
+      "Overhauled the 3D landing page into a multi-act cinematic flythrough separated from the Simple landing layout.",
+    changes: [
+      "Added CatmullRomCurve3 spline camera choreography across 4 scroll acts with a clickable right-side Act rail.",
+      "Added 3 gyroscopic gimbal rings, sweeping volumetric searchlight cones, dual rain & ember particles, flickering Art-Deco windows, and click shockwave rings.",
+      "Built asymmetric 4-Act editorial layout (Home3D.jsx) with scroll-triggered reveals while preserving Simple mode."
+    ]
+  },
+  {
     version: "1.5.0",
     date: "2026-12-16",
     title: "Project & In-App Changelog",
     category: "docs",
-    commits: ["HEAD"],
+    commits: ["dff8c0a"],
     summary:
       "Added a maintained CHANGELOG.md generated from git history and an interactive in-app Changelog viewer accessible from the landing page.",
     changes: [

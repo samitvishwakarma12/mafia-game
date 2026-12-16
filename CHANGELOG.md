@@ -4,7 +4,14 @@ All notable changes to **Mafia: Pass & Play** are documented in this file, recon
 
 ---
 
-## [1.5.0] — 2026-12-16
+## [1.6.0] — 2026-12-16
+
+### Changed
+- **Redesigned 3D Noir Landing Experience (`Home3D.jsx`, `Landing3DScene.jsx`)**: Replaced the source landing layout in 3D mode with a 4-Act asymmetric flythrough experience featuring a `CatmullRomCurve3` spline camera path, 3 gyroscopic gimbal rings, sweeping volumetric searchlights, dual rain & golden ember particle systems, flickering Art-Deco towers, click shockwaves, and a right-side Act navigation rail. Simple mode continues to render the classic lightweight landing page.
+
+---
+
+## [1.5.0] — 2026-12-16 (`dff8c0a`)
 
 ### Added
 - **In-App & File Changelog**: Added `CHANGELOG.md` and an interactive **Changelog** screen (`src/screens/Changelog.jsx`) accessible from the landing page, with milestone filtering (`All`, `Features`, `Architecture`, `Fixes`, `Docs`).

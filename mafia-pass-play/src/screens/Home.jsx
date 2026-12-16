@@ -1,47 +1,33 @@
-import { Suspense, lazy, useState } from "react";
+import { useState } from "react";
 import "./Home.css";
+import Home3D from "./Home3D";
 import PreferencesModal from "../components/home/PreferencesModal";
 import { usePreferences } from "../hooks/usePreferences";
 import { triggerHaptic } from "../utils/haptics";
 
-const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
-
 function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRules }) {
-  const [scenePulse, setScenePulse] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { websiteStyle } = usePreferences();
-  const is3D = websiteStyle === "3d";
 
-  const handleStartClick = () => {
-    triggerHaptic("confirm");
-    if (is3D) setScenePulse((n) => n + 1);
-    onStart();
-  };
-
-  const handleOpenRolesClick = () => {
-    triggerHaptic("tap");
-    onOpenRoles();
-  };
-
-  const handleOpenRulesClick = () => {
-    triggerHaptic("tap");
-    onOpenRules();
-  };
-
-  const handleOpenSettings = () => {
-    triggerHaptic("tap");
-    setSettingsOpen(true);
-  };
+  if (websiteStyle === "3d") {
+    return (
+      <>
+        <Home3D
+          onStart={onStart}
+          onOpenRoles={onOpenRoles}
+          onOpenProfiles={onOpenProfiles}
+          onOpenChangelog={onOpenChangelog}
+          onOpenRules={onOpenRules}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <PreferencesModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      </>
+    );
+  }
 
   return (
-    <main className={`home ${is3D ? "home-style-3d" : "home-style-simple"}`}>
-      {is3D ? (
-        <Suspense fallback={null}>
-          <Landing3DScene accentPulse={scenePulse} />
-        </Suspense>
-      ) : (
-        <div className="home-simple-backdrop" aria-hidden="true" />
-      )}
+    <main className="home home-style-simple">
+      <div className="home-simple-backdrop" aria-hidden="true" />
       <div className="home-vignette" aria-hidden="true" />
 
       <nav className="navbar">
@@ -61,10 +47,24 @@ function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRul
           >
             Profiles
           </button>
-          <button type="button" className="nav-link-btn" onClick={handleOpenRolesClick}>
+          <button
+            type="button"
+            className="nav-link-btn"
+            onClick={() => {
+              triggerHaptic("tap");
+              onOpenRoles();
+            }}
+          >
             16 Roles
           </button>
-          <button type="button" className="nav-link-btn" onClick={handleOpenRulesClick}>
+          <button
+            type="button"
+            className="nav-link-btn"
+            onClick={() => {
+              triggerHaptic("tap");
+              onOpenRules();
+            }}
+          >
             Rules
           </button>
           <button
@@ -80,22 +80,19 @@ function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRul
           <button
             type="button"
             className="nav-settings-btn"
-            onClick={handleOpenSettings}
+            onClick={() => {
+              triggerHaptic("tap");
+              setSettingsOpen(true);
+            }}
           >
             ⚙ Settings
           </button>
-          <div className="nav-tag">
-            <span className="online-dot"></span>
-            PASS &amp; PLAY
-          </div>
         </div>
       </nav>
 
       <section className="hero">
         <div className="hero-centerpiece">
-          <div className="eyebrow">
-            {is3D ? "INTERACTIVE 3D NOIR · ONE DEVICE" : "PASS & PLAY · ONE DEVICE"}
-          </div>
+          <div className="eyebrow">PASS &amp; PLAY · ONE DEVICE</div>
 
           <h1>
             Pass &amp; Play <span>Mafia</span>
@@ -108,7 +105,13 @@ function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRul
           </p>
 
           <div className="hero-actions">
-            <button className="start-button" onClick={handleStartClick}>
+            <button
+              className="start-button"
+              onClick={() => {
+                triggerHaptic("confirm");
+                onStart();
+              }}
+            >
               Start New Game <span>→</span>
             </button>
 
@@ -116,21 +119,30 @@ function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRul
               <button
                 type="button"
                 className="secondary-button"
-                onClick={handleOpenRolesClick}
+                onClick={() => {
+                  triggerHaptic("tap");
+                  onOpenRoles();
+                }}
               >
                 Explore 16 Roles
               </button>
               <button
                 type="button"
                 className="secondary-button"
-                onClick={handleOpenRulesClick}
+                onClick={() => {
+                  triggerHaptic("tap");
+                  onOpenRules();
+                }}
               >
                 Read Game Rules
               </button>
               <button
                 type="button"
                 className="secondary-button"
-                onClick={handleOpenSettings}
+                onClick={() => {
+                  triggerHaptic("tap");
+                  setSettingsOpen(true);
+                }}
               >
                 ⚙ Preferences
               </button>
@@ -143,42 +155,13 @@ function Home({ onStart, onOpenRoles, onOpenProfiles, onOpenChangelog, onOpenRul
               <span>Civilian, Police &amp; Law, and Mafia Syndicate</span>
             </div>
             <div className="highlight-card">
-              <strong>Tactile Haptics</strong>
-              <span>Distinct feedback for reveals, votes &amp; eliminations</span>
+              <strong>Local Profiles</strong>
+              <span>Save preferred roles per player</span>
             </div>
             <div className="highlight-card">
               <strong>Zero Setup Hassle</strong>
-              <span>Player roster saved automatically between rounds</span>
+              <span>Switch between 3D and Simple modes anytime</span>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="flow-section" aria-label="How Pass and Play Works">
-        <div className="flow-grid">
-          <div className="flow-card">
-            <span className="flow-step">01 · SECRET REVEAL</span>
-            <h3>Pass the Device</h3>
-            <p>
-              Each player privately views their illustrated role card with haptic
-              confirmation before passing the phone.
-            </p>
-          </div>
-          <div className="flow-card">
-            <span className="flow-step">02 · NIGHT PHASE</span>
-            <h3>Strike in the Shadows</h3>
-            <p>
-              Doctors shield, Detectives stake out, Hackers jam abilities, and the
-              Mafia chooses their target.
-            </p>
-          </div>
-          <div className="flow-card">
-            <span className="flow-step">03 · DAY TRIBUNAL</span>
-            <h3>Debate &amp; Vote</h3>
-            <p>
-              Watch the live discussion timer, weigh alibis, and cast secret ballots to
-              eliminate suspects.
-            </p>
           </div>
         </div>
       </section>
