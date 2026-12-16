@@ -1,10 +1,24 @@
 export const CHANGELOG_ENTRIES = [
   {
+    version: "1.7.0",
+    date: "2026-12-16",
+    title: "Studio-Lit 3D Card Fan & Unified Landing Layout",
+    category: "features",
+    commits: ["HEAD"],
+    summary:
+      "Refined the 3D landing experience with a custom GLSL atmospheric shader, clearcoat 3D card fan, and a cohesive unified page layout.",
+    changes: [
+      "Replaced cluttered city primitives with a custom GLSL atmospheric noir shader backdrop and soft bokeh dust motes.",
+      "Built a sculpted 3D floating card fan with MeshPhysicalMaterial clearcoat and studio three-point lighting.",
+      "Unified the fragmented scroll acts into a cohesive hero split, shared overview/alliance surface, and grounded launch bar."
+    ]
+  },
+  {
     version: "1.6.0",
     date: "2026-12-16",
     title: "Redesigned 4-Act 3D Noir Landing Experience",
     category: "features",
-    commits: ["HEAD"],
+    commits: ["cfc814d"],
     summary:
       "Overhauled the 3D landing page into a multi-act cinematic flythrough separated from the Simple landing layout.",
     changes: [

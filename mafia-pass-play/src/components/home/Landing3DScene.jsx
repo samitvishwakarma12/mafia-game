@@ -1,103 +1,100 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-const CARD_DEFS = [
-  { title: "MAFIA", subtitle: "SYNDICATE", accent: "#e63946", glyph: "♛" },
-  { title: "DETECTIVE", subtitle: "STAKEOUT", accent: "#38bdf8", glyph: "⌖" },
-  { title: "DOCTOR", subtitle: "LIFESAVER", accent: "#2dd4bf", glyph: "✚" },
-  { title: "HACKER", subtitle: "BLACKOUT", accent: "#22c55e", glyph: "⌘" },
-  { title: "JUDGE", subtitle: "PERJURY", accent: "#f4b952", glyph: "⚖" },
-  { title: "PSYCHIC", subtitle: "SPIRIT", accent: "#c084fc", glyph: "✦" }
+const HERO_CARDS = [
+  { title: "MAFIA", role: "Syndicate", accent: "#e63946", glyph: "♛", x: 2.35, y: 0.35, z: 0.6, rz: -0.14, ry: -0.32 },
+  { title: "DETECTIVE", role: "Law & Order", accent: "#38bdf8", glyph: "⌖", x: 3.45, y: 0.1, z: -0.35, rz: -0.02, ry: -0.45 },
+  { title: "DOCTOR", role: "Protector", accent: "#2dd4bf", glyph: "✚", x: 4.35, y: -0.25, z: -1.3, rz: 0.11, ry: -0.55 },
+  { title: "HACKER", role: "Saboteur", accent: "#22c55e", glyph: "⌘", x: 1.45, y: -0.35, z: -0.6, rz: -0.24, ry: -0.18 }
 ];
 
-function createGlowTexture() {
+function createBokehTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 64;
   const ctx = canvas.getContext("2d");
-  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255, 240, 200, 1)");
-  grad.addColorStop(0.35, "rgba(244, 185, 82, 0.55)");
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255, 238, 196, 0.95)");
+  grad.addColorStop(0.3, "rgba(244, 185, 82, 0.35)");
   grad.addColorStop(1, "rgba(244, 185, 82, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
 }
 
-function createCardTexture({ title, subtitle, accent, glyph }) {
+function createLuxuryCardTexture({ title, role, accent, glyph }) {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 360;
+  canvas.width = 512;
+  canvas.height = 720;
   const ctx = canvas.getContext("2d");
 
-  const bg = ctx.createLinearGradient(0, 0, 256, 360);
-  bg.addColorStop(0, "#131f3b");
-  bg.addColorStop(0.55, "#0a1122");
-  bg.addColorStop(1, "#050914");
+  // Deep satin obsidian gradient
+  const bg = ctx.createLinearGradient(0, 0, 512, 720);
+  bg.addColorStop(0, "#141d33");
+  bg.addColorStop(0.5, "#0b1120");
+  bg.addColorStop(1, "#060a14");
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 256, 360);
+  ctx.fillRect(0, 0, 512, 720);
 
-  const glow = ctx.createRadialGradient(128, 150, 10, 128, 150, 130);
-  glow.addColorStop(0, `${accent}50`);
-  glow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 256, 360);
+  // Soft radial accent aura
+  const aura = ctx.createRadialGradient(256, 290, 20, 256, 290, 250);
+  aura.addColorStop(0, `${accent}42`);
+  aura.addColorStop(0.6, `${accent}12`);
+  aura.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, 512, 720);
 
-  ctx.strokeStyle = "rgba(244, 185, 82, 0.6)";
+  // Fine hairline gold & accent borders
+  ctx.strokeStyle = "rgba(244, 185, 82, 0.55)";
   ctx.lineWidth = 4;
-  ctx.strokeRect(12, 12, 232, 336);
+  ctx.strokeRect(24, 24, 464, 672);
 
-  ctx.strokeStyle = `${accent}99`;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(20, 20, 216, 320);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, 436, 644);
 
-  ctx.fillStyle = "#f4b952";
-  [
-    [28, 28],
-    [228, 28],
-    [28, 332],
-    [228, 332]
-  ].forEach(([cx, cy]) => {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 5);
-    ctx.lineTo(cx + 5, cy);
-    ctx.lineTo(cx, cy + 5);
-    ctx.lineTo(cx - 5, cy);
-    ctx.closePath();
-    ctx.fill();
-  });
-
+  // Medallion ring
   ctx.beginPath();
-  ctx.arc(128, 148, 56, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(9, 17, 33, 0.88)";
+  ctx.arc(256, 290, 108, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(8, 13, 26, 0.9)";
   ctx.fill();
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
   ctx.strokeStyle = accent;
   ctx.stroke();
 
-  ctx.fillStyle = "#f5efe6";
-  ctx.font = "bold 54px Georgia, serif";
+  ctx.beginPath();
+  ctx.arc(256, 290, 122, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(244, 185, 82, 0.38)";
+  ctx.stroke();
+
+  // Glyph
+  ctx.fillStyle = "#f8f3eb";
+  ctx.font = "bold 104px Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(glyph, 128, 152);
+  ctx.fillText(glyph, 256, 296);
 
-  ctx.fillStyle = "#f5efe6";
-  ctx.font = "bold 24px sans-serif";
-  ctx.fillText(title, 128, 248);
+  // Title & Role
+  ctx.fillStyle = "#f8f3eb";
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillText(title, 256, 488);
 
   ctx.fillStyle = accent;
-  ctx.font = "600 13px sans-serif";
-  ctx.fillText(subtitle, 128, 276);
+  ctx.font = "600 22px sans-serif";
+  ctx.fillText(role.toUpperCase(), 256, 536);
 
+  // Subtle gold rule
   ctx.fillStyle = "rgba(244, 185, 82, 0.5)";
-  ctx.fillRect(78, 296, 100, 2);
+  ctx.fillRect(176, 578, 160, 2);
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function Landing3DScene({ accentPulse = 0 }) {
@@ -133,31 +130,15 @@ function Landing3DScene({ accentPulse = 0 }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     const onContextLost = (e) => e.preventDefault();
     renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060b17, 0.032);
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 150);
-    camera.position.set(-1.5, 3.2, 13.4);
-
-    // 4-Act Cinematic Camera Spline & LookAt Spline
-    const camPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.8, 3.1, 13.2), // Act I: Hero asymmetric establishing shot
-      new THREE.Vector3(4.6, 2.5, 9.2),   // Act II: Orbiting right past the tarot cards
-      new THREE.Vector3(-4.2, 1.5, 6.8),  // Act III: Low-angle streetlamp alley sweep
-      new THREE.Vector3(0.0, 7.6, 7.2)    // Act IV: Elevated tactical overview
-    ]);
-
-    const lookPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.4, 0.4, 0),
-      new THREE.Vector3(0.0, 0.6, 0),
-      new THREE.Vector3(0.4, 0.5, -1.0),
-      new THREE.Vector3(0.0, -0.4, 0)
-    ]);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
+    camera.position.set(0, 0.2, 9.6);
 
     const disposables = [];
     const track = (obj) => {
@@ -165,321 +146,164 @@ function Landing3DScene({ accentPulse = 0 }) {
       return obj;
     };
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0x88aadd, 0.55);
+    // Custom GLSL Atmospheric Shader Backdrop (smooth, organic noir gradient + subtle aurora wave)
+    const backdropGeo = track(new THREE.PlaneGeometry(42, 26));
+    const backdropMat = track(
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPointer: { value: new THREE.Vector2(0, 0) },
+          uScroll: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec2 uPointer;
+          uniform float uScroll;
+          varying vec2 vUv;
+
+          void main() {
+            vec2 uv = vUv;
+            vec3 deepNight = vec3(0.024, 0.043, 0.09);
+            vec3 midnightBlue = vec3(0.06, 0.11, 0.22);
+            vec3 warmGold = vec3(0.75, 0.52, 0.18);
+            vec3 crimson = vec3(0.55, 0.11, 0.17);
+
+            float wave = sin(uv.x * 3.2 + uTime * 0.25) * cos(uv.y * 2.4 - uTime * 0.18);
+            vec3 col = mix(deepNight, midnightBlue, smoothstep(0.0, 1.0, uv.y + wave * 0.08));
+
+            vec2 goldCenter = vec2(0.72 + uPointer.x * 0.05, 0.56 - uScroll * 0.22 + uPointer.y * 0.04);
+            float goldGlow = exp(-distance(uv, goldCenter) * 3.4);
+            col += warmGold * goldGlow * 0.28;
+
+            vec2 crimCenter = vec2(0.24 - uPointer.x * 0.04, 0.25 + uScroll * 0.15);
+            float crimGlow = exp(-distance(uv, crimCenter) * 3.8);
+            col += crimson * crimGlow * 0.16;
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+        depthWrite: false
+      })
+    );
+    const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
+    backdrop.position.set(0, 0, -12);
+    scene.add(backdrop);
+
+    // Studio Three-Point Lighting
+    const ambient = new THREE.AmbientLight(0x9bb8e8, 0.65);
     scene.add(ambient);
 
-    const moonLight = new THREE.DirectionalLight(0xdbeafe, 1.45);
-    moonLight.position.set(12, 20, -14);
-    scene.add(moonLight);
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.9);
+    keyLight.position.set(5, 7, 8);
+    scene.add(keyLight);
 
-    const goldRim = new THREE.PointLight(0xf4b952, 26, 26, 1.5);
-    goldRim.position.set(0, 3.4, 2.4);
-    scene.add(goldRim);
+    const rimGold = new THREE.PointLight(0xf4b952, 18, 22, 1.6);
+    rimGold.position.set(3.2, 2.2, 3.5);
+    scene.add(rimGold);
 
-    const crimsonRim = new THREE.PointLight(0xe63946, 16, 20, 1.6);
-    crimsonRim.position.set(-6.0, 2.4, 3.8);
-    scene.add(crimsonRim);
+    const rimCyan = new THREE.PointLight(0x38bdf8, 10, 20, 1.6);
+    rimCyan.position.set(-4.5, -1.5, 4.0);
+    scene.add(rimCyan);
 
-    const cyanRim = new THREE.PointLight(0x38bdf8, 14, 20, 1.6);
-    cyanRim.position.set(6.0, 2.4, 3.8);
-    scene.add(cyanRim);
-
-    // Full Moon + Atmospheric Halo
-    const moonGeo = track(new THREE.SphereGeometry(3.6, 32, 32));
-    const moonMat = track(
-      new THREE.MeshBasicMaterial({
-        color: 0xe0eeff,
-        transparent: true,
-        opacity: 0.92
-      })
-    );
-    const moon = new THREE.Mesh(moonGeo, moonMat);
-    moon.position.set(12, 12.5, -38);
-    scene.add(moon);
-
-    // Plaza Floor
-    const floorGeo = track(new THREE.CircleGeometry(40, 72));
-    const floorMat = track(
+    // Sculpted 3D Floating Card Fan (Right-side hero focal cluster)
+    const deckGroup = new THREE.Group();
+    const cardGeo = track(new THREE.BoxGeometry(2.05, 2.9, 0.055));
+    const cardEdgeMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x091224,
-        roughness: 0.28,
-        metalness: 0.72
+        color: 0xf4b952,
+        metalness: 0.9,
+        roughness: 0.2
       })
     );
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.8;
-    scene.add(floor);
+    const cardBackMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0b1224,
+        metalness: 0.6,
+        roughness: 0.35
+      })
+    );
 
-    // Counter-Rotating Golden Arcane / Noir Plaza Rings
-    const plazaRings = [];
-    [
-      { inner: 2.8, outer: 2.86, opacity: 0.35, speed: 0.18 },
-      { inner: 4.5, outer: 4.56, opacity: 0.28, speed: -0.14 },
-      { inner: 6.4, outer: 6.48, opacity: 0.22, speed: 0.1 },
-      { inner: 9.2, outer: 9.28, opacity: 0.16, speed: -0.08 }
-    ].forEach(({ inner, outer, opacity, speed }) => {
-      const rGeo = track(new THREE.RingGeometry(inner, outer, 80, 1, 0, Math.PI * 1.65));
-      const rMat = track(
+    const cardMeshes = HERO_CARDS.map((def, idx) => {
+      const frontTex = track(createLuxuryCardTexture(def));
+      const frontMat = track(
+        new THREE.MeshPhysicalMaterial({
+          map: frontTex,
+          roughness: 0.22,
+          metalness: 0.18,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.18
+        })
+      );
+      const mesh = new THREE.Mesh(cardGeo, [
+        cardEdgeMat,
+        cardEdgeMat,
+        cardEdgeMat,
+        cardEdgeMat,
+        frontMat,
+        cardBackMat
+      ]);
+      mesh.position.set(def.x, def.y, def.z);
+      mesh.rotation.set(0.06, def.ry, def.rz);
+      mesh.userData = {
+        baseX: def.x,
+        baseY: def.y,
+        baseZ: def.z,
+        baseRy: def.ry,
+        baseRz: def.rz,
+        phase: idx * 1.35
+      };
+      deckGroup.add(mesh);
+      return mesh;
+    });
+
+    // Subtle thin orbital gold ring framing the card fan
+    const frameRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(2.6, 0.015, 16, 120)),
+      track(
         new THREE.MeshBasicMaterial({
           color: 0xf4b952,
           transparent: true,
-          opacity,
-          side: THREE.DoubleSide
+          opacity: 0.28
         })
-      );
-      const rMesh = new THREE.Mesh(rGeo, rMat);
-      rMesh.rotation.x = -Math.PI / 2;
-      rMesh.position.y = -1.78;
-      rMesh.userData = { speed };
-      scene.add(rMesh);
-      plazaRings.push(rMesh);
-    });
-
-    // Expanding Click Shockwave Ring
-    const shockGeo = track(new THREE.RingGeometry(0.4, 0.58, 64));
-    const shockMat = track(
-      new THREE.MeshBasicMaterial({
-        color: 0xffd57a,
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending
-      })
+      )
     );
-    const shockwave = new THREE.Mesh(shockGeo, shockMat);
-    shockwave.rotation.x = -Math.PI / 2;
-    shockwave.position.y = -1.76;
-    scene.add(shockwave);
-    let shockProgress = 1;
+    frameRing.position.set(2.9, -0.05, -0.7);
+    frameRing.rotation.set(0.35, -0.45, 0);
+    deckGroup.add(frameRing);
+    scene.add(deckGroup);
 
-    // Sweeping Noir Searchlight Cones
-    const searchlights = [];
-    const coneGeo = track(new THREE.ConeGeometry(3.2, 18, 28, 1, true));
-    [
-      { x: -9, z: -10, color: 0xf4b952, phase: 0 },
-      { x: 9, z: -12, color: 0x38bdf8, phase: 2.1 },
-      { x: 0, z: -15, color: 0xe63946, phase: 4.2 }
-    ].forEach(({ x, z, color, phase }) => {
-      const coneMat = track(
-        new THREE.MeshBasicMaterial({
-          color,
-          transparent: true,
-          opacity: 0.055,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        })
-      );
-      const pivot = new THREE.Group();
-      pivot.position.set(x, -1.8, z);
-      const cone = new THREE.Mesh(coneGeo, coneMat);
-      cone.position.y = 9;
-      cone.rotation.x = Math.PI;
-      pivot.add(cone);
-      pivot.userData = { phase };
-      scene.add(pivot);
-      searchlights.push(pivot);
-    });
-
-    // Art-Deco Noir City Skyline (Stepped Towers + Flickering Windows)
-    const cityGroup = new THREE.Group();
-    const buildingMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x0b1529,
-        roughness: 0.65,
-        metalness: 0.35
-      })
-    );
-    const windowStrips = [];
-    const buildingCount = 32;
-    for (let i = 0; i < buildingCount; i++) {
-      const angle = (i / buildingCount) * Math.PI * 2;
-      const radius = 16.5 + (i % 3) * 3.8;
-      const bWidth = 1.7 + ((i * 7) % 5) * 0.45;
-      const bDepth = 1.7 + ((i * 5) % 4) * 0.45;
-      const bHeight = 5.5 + ((i * 11) % 9) * 1.45;
-
-      const tower = new THREE.Group();
-      tower.position.set(
-        Math.cos(angle) * radius,
-        -1.8,
-        Math.sin(angle) * radius - 2.5
-      );
-      tower.lookAt(0, -1.8, 0);
-
-      const baseGeo = track(new THREE.BoxGeometry(bWidth, bHeight, bDepth));
-      const baseMesh = new THREE.Mesh(baseGeo, buildingMat);
-      baseMesh.position.y = bHeight / 2;
-      tower.add(baseMesh);
-
-      // Art-deco stepped crown
-      const crownGeo = track(new THREE.BoxGeometry(bWidth * 0.65, bHeight * 0.24, bDepth * 0.65));
-      const crownMesh = new THREE.Mesh(crownGeo, buildingMat);
-      crownMesh.position.y = bHeight + bHeight * 0.12;
-      tower.add(crownMesh);
-
-      if (i % 2 === 0) {
-        const wMat = track(
-          new THREE.MeshBasicMaterial({
-            color: i % 4 === 0 ? 0xf4b952 : 0x7dd3fc,
-            transparent: true,
-            opacity: 0.45
-          })
-        );
-        const stripGeo = track(new THREE.PlaneGeometry(bWidth * 0.52, bHeight * 0.64));
-        const strip = new THREE.Mesh(stripGeo, wMat);
-        strip.position.set(0, bHeight * 0.5, bDepth / 2 + 0.03);
-        strip.userData = { seed: i * 1.7, baseOpacity: i % 4 === 0 ? 0.5 : 0.34 };
-        tower.add(strip);
-        windowStrips.push(strip);
-      }
-      cityGroup.add(tower);
+    // Subtle Soft Bokeh Dust Motes (sparse & atmospheric)
+    const moteCount = 65;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 16;
+      motePos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
     }
-    scene.add(cityGroup);
-
-    // 4 Vintage Streetlamps
-    const lampPoleMat = track(
-      new THREE.MeshStandardMaterial({ color: 0x1b273d, metalness: 0.85, roughness: 0.28 })
-    );
-    const lampBulbMat = track(new THREE.MeshBasicMaterial({ color: 0xffd57a }));
-    [
-      [-6.5, -1.8, -2.5],
-      [6.5, -1.8, -2.5],
-      [-7.5, -1.8, 4.5],
-      [7.5, -1.8, 4.5]
-    ].forEach(([lx, ly, lz]) => {
-      const poleGeo = track(new THREE.CylinderGeometry(0.06, 0.1, 4.4, 10));
-      const pole = new THREE.Mesh(poleGeo, lampPoleMat);
-      pole.position.set(lx, ly + 2.2, lz);
-      scene.add(pole);
-
-      const bulbGeo = track(new THREE.SphereGeometry(0.24, 14, 14));
-      const bulb = new THREE.Mesh(bulbGeo, lampBulbMat);
-      bulb.position.set(lx, ly + 4.5, lz);
-      scene.add(bulb);
-    });
-
-    // Centerpiece: Obsidian & Gold Chess King + 3 Gyroscopic Gimbal Rings
-    const centerpiece = new THREE.Group();
-    centerpiece.position.set(0.9, 0.35, 0);
-
-    const obsidianMat = track(
-      new THREE.MeshStandardMaterial({ color: 0x11192e, metalness: 0.88, roughness: 0.18 })
-    );
-    const goldMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0xf4b952,
-        metalness: 0.92,
-        roughness: 0.16,
-        emissive: 0x4a2e05,
-        emissiveIntensity: 0.45
-      })
-    );
-
-    const baseMesh = new THREE.Mesh(track(new THREE.CylinderGeometry(0.95, 1.25, 0.45, 32)), obsidianMat);
-    baseMesh.position.y = -1.25;
-    centerpiece.add(baseMesh);
-
-    const collarMesh = new THREE.Mesh(track(new THREE.TorusGeometry(0.75, 0.06, 16, 48)), goldMat);
-    collarMesh.rotation.x = Math.PI / 2;
-    collarMesh.position.y = -0.98;
-    centerpiece.add(collarMesh);
-
-    const bodyMesh = new THREE.Mesh(track(new THREE.CylinderGeometry(0.42, 0.72, 1.9, 32)), obsidianMat);
-    bodyMesh.position.y = -0.05;
-    centerpiece.add(bodyMesh);
-
-    const crownMesh = new THREE.Mesh(track(new THREE.CylinderGeometry(0.65, 0.42, 0.48, 8)), goldMat);
-    crownMesh.position.y = 1.08;
-    centerpiece.add(crownMesh);
-
-    const orbMesh = new THREE.Mesh(track(new THREE.OctahedronGeometry(0.34, 0)), goldMat);
-    orbMesh.position.y = 1.65;
-    centerpiece.add(orbMesh);
-
-    // 3 Nested Gyroscopic Gimbal Rings
-    const gimbal1 = new THREE.Mesh(track(new THREE.TorusGeometry(2.05, 0.026, 12, 84)), goldMat);
-    const gimbal2 = new THREE.Mesh(track(new THREE.TorusGeometry(2.45, 0.02, 12, 84)), goldMat);
-    const gimbal3 = new THREE.Mesh(track(new THREE.TorusGeometry(2.85, 0.016, 12, 84)), goldMat);
-    centerpiece.add(gimbal1, gimbal2, gimbal3);
-    scene.add(centerpiece);
-
-    // Orbiting 3D Role Tarot Cards
-    const cardGroup = new THREE.Group();
-    cardGroup.position.copy(centerpiece.position);
-    const cardMeshes = [];
-    const cardGeo = track(new THREE.BoxGeometry(1.55, 2.2, 0.06));
-    const cardBackMat = track(
-      new THREE.MeshStandardMaterial({ color: 0x0f182d, metalness: 0.75, roughness: 0.28 })
-    );
-    const cardEdgeMat = track(
-      new THREE.MeshStandardMaterial({ color: 0xf4b952, metalness: 0.88, roughness: 0.22 })
-    );
-
-    CARD_DEFS.forEach((def, idx) => {
-      const frontTex = track(createCardTexture(def));
-      const frontMat = track(
-        new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.3, metalness: 0.25 })
-      );
-      const card = new THREE.Mesh(cardGeo, [
-        cardEdgeMat, cardEdgeMat, cardEdgeMat, cardEdgeMat, frontMat, cardBackMat
-      ]);
-      const angle = (idx / CARD_DEFS.length) * Math.PI * 2;
-      card.userData = { baseAngle: angle, radius: 4.5, bobOffset: idx * 1.05 };
-      cardGroup.add(card);
-      cardMeshes.push(card);
-    });
-    scene.add(cardGroup);
-
-    // Rising Golden Embers
-    const emberCount = 200;
-    const emberPos = new Float32Array(emberCount * 3);
-    for (let i = 0; i < emberCount; i++) {
-      emberPos[i * 3] = (Math.random() - 0.5) * 28;
-      emberPos[i * 3 + 1] = Math.random() * 12 - 1.5;
-      emberPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
-    }
-    const emberGeo = track(new THREE.BufferGeometry());
-    emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
-    const glowTex = track(createGlowTexture());
-    const emberMat = track(
+    const moteGeo = track(new THREE.BufferGeometry());
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+    const bokehTex = track(createBokehTexture());
+    const moteMat = track(
       new THREE.PointsMaterial({
-        size: 0.3,
-        map: glowTex,
+        size: 0.22,
+        map: bokehTex,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.45,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       })
     );
-    const embers = new THREE.Points(emberGeo, emberMat);
-    scene.add(embers);
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
 
-    // Falling Noir Rain Particles
-    const rainCount = 260;
-    const rainPos = new Float32Array(rainCount * 3);
-    for (let i = 0; i < rainCount; i++) {
-      rainPos[i * 3] = (Math.random() - 0.5) * 32;
-      rainPos[i * 3 + 1] = Math.random() * 14 - 1.5;
-      rainPos[i * 3 + 2] = (Math.random() - 0.5) * 26;
-    }
-    const rainGeo = track(new THREE.BufferGeometry());
-    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
-    const rainMat = track(
-      new THREE.PointsMaterial({
-        color: 0x93c5fd,
-        size: 0.08,
-        transparent: true,
-        opacity: 0.35,
-        depthWrite: false
-      })
-    );
-    const rain = new THREE.Points(rainGeo, rainMat);
-    scene.add(rain);
-
-    // Interactive Damping State
+    // Smooth Damping State
     const targetPointer = { x: 0, y: 0 };
     const currentPointer = { x: 0, y: 0 };
     let targetScroll = 0;
@@ -499,15 +323,6 @@ function Landing3DScene({ accentPulse = 0 }) {
     const onTouchMove = (e) => {
       if (e.touches?.[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
     };
-    const onPointerDown = () => {
-      shockProgress = 0;
-      pulseBoost = 1;
-    };
-    const onDeviceOrientation = (e) => {
-      if (e.gamma === null || e.beta === null) return;
-      targetPointer.x = Math.max(-1, Math.min(1, e.gamma / 30));
-      targetPointer.y = Math.max(-1, Math.min(1, (e.beta - 35) / 30));
-    };
     const onScroll = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
@@ -521,16 +336,12 @@ function Landing3DScene({ accentPulse = 0 }) {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     onScroll();
 
     const clock = new THREE.Clock();
-    const camTargetPos = new THREE.Vector3();
-    const lookTargetPos = new THREE.Vector3();
     let frameId = 0;
 
     const animate = () => {
@@ -542,92 +353,51 @@ function Landing3DScene({ accentPulse = 0 }) {
       if (pulseRef.current !== lastPulseSeen) {
         lastPulseSeen = pulseRef.current;
         pulseBoost = 1;
-        shockProgress = 0;
       }
       pulseBoost = damp(pulseBoost, 0, 4.5, dt);
 
-      currentPointer.x = damp(currentPointer.x, targetPointer.x, 7.5, dt);
-      currentPointer.y = damp(currentPointer.y, targetPointer.y, 7.5, dt);
-      smoothScroll = damp(smoothScroll, targetScroll, 5.2, dt);
+      currentPointer.x = damp(currentPointer.x, targetPointer.x, 6.5, dt);
+      currentPointer.y = damp(currentPointer.y, targetPointer.y, 6.5, dt);
+      smoothScroll = damp(smoothScroll, targetScroll, 5.5, dt);
 
-      // Spline camera flythrough + pointer parallax
-      camPath.getPointAt(smoothScroll, camTargetPos);
-      lookPath.getPointAt(smoothScroll, lookTargetPos);
+      // Update GLSL shader uniforms
+      backdropMat.uniforms.uTime.value = elapsed * motionScale;
+      backdropMat.uniforms.uPointer.value.set(currentPointer.x, currentPointer.y);
+      backdropMat.uniforms.uScroll.value = smoothScroll;
 
-      camera.position.set(
-        camTargetPos.x + currentPointer.x * 2.1,
-        camTargetPos.y + currentPointer.y * 0.95,
-        camTargetPos.z
-      );
-      camera.lookAt(
-        lookTargetPos.x + currentPointer.x * 0.45,
-        lookTargetPos.y + currentPointer.y * 0.25,
-        lookTargetPos.z
-      );
+      // Composed studio camera parallax + gentle scroll drift
+      const isNarrow = window.innerWidth < 860;
+      const deckOffsetX = isNarrow ? -2.7 : 0;
+      deckGroup.position.x = damp(deckGroup.position.x, deckOffsetX, 5, dt);
+      deckGroup.position.y = smoothScroll * 1.4;
+      deckGroup.rotation.y = currentPointer.x * 0.14 + smoothScroll * 0.25;
+      deckGroup.rotation.x = currentPointer.y * 0.08;
 
-      // Centerpiece & Gyroscopic Gimbal Rings
-      centerpiece.rotation.y = elapsed * 0.28 * motionScale + currentPointer.x * 0.3 + pulseBoost * 0.45;
-      orbMesh.rotation.y = -elapsed * 0.9 * motionScale;
-      orbMesh.position.y = 1.65 + Math.sin(elapsed * 2.2) * 0.09 * motionScale;
+      camera.position.x = currentPointer.x * 0.45;
+      camera.position.y = 0.2 + currentPointer.y * 0.3 - smoothScroll * 0.6;
+      camera.position.z = 9.6 - smoothScroll * 1.1;
+      camera.lookAt(0, -smoothScroll * 0.3, 0);
 
-      gimbal1.rotation.set(Math.PI * 0.35 + elapsed * 0.45 * motionScale, elapsed * 0.3 * motionScale, 0);
-      gimbal2.rotation.set(-Math.PI * 0.25, elapsed * 0.38 * motionScale, elapsed * 0.22 * motionScale);
-      gimbal3.rotation.set(elapsed * 0.2 * motionScale, -elapsed * 0.26 * motionScale, Math.PI * 0.4);
-
-      // Orbiting Cards
-      cardGroup.rotation.y = currentPointer.x * 0.14;
-      cardGroup.rotation.x = currentPointer.y * 0.08;
+      // Gentle breathing float on each card
       cardMeshes.forEach((card) => {
-        const { baseAngle, radius, bobOffset } = card.userData;
-        const a = baseAngle + elapsed * 0.16 * motionScale;
-        card.position.x = Math.cos(a) * radius;
-        card.position.z = Math.sin(a) * radius;
-        card.position.y = 0.5 + Math.sin(elapsed * 1.5 + bobOffset) * 0.3 * motionScale;
-        card.lookAt(camera.position.x * 0.45, card.position.y, camera.position.z);
+        const { baseY, baseRy, baseRz, phase } = card.userData;
+        card.position.y = baseY + Math.sin(elapsed * 1.15 * motionScale + phase) * 0.11;
+        card.rotation.y = baseRy + Math.sin(elapsed * 0.7 * motionScale + phase) * 0.04 + pulseBoost * 0.08;
+        card.rotation.z = baseRz + Math.cos(elapsed * 0.6 * motionScale + phase) * 0.025;
       });
 
-      // Plaza Rings & Shockwave
-      plazaRings.forEach((r) => {
-        r.rotation.z = elapsed * r.userData.speed * motionScale;
-      });
-      if (shockProgress < 1) {
-        shockProgress = Math.min(1, shockProgress + dt * 1.35);
-        const s = 1 + shockProgress * 18;
-        shockwave.scale.set(s, s, 1);
-        shockMat.opacity = (1 - shockProgress) * 0.65;
+      frameRing.rotation.z = elapsed * 0.12 * motionScale;
+
+      // Drift bokeh motes slowly
+      const posAttr = moteGeo.getAttribute("position");
+      for (let i = 0; i < moteCount; i++) {
+        let my = posAttr.getY(i) + 0.18 * dt * motionScale;
+        if (my > 5.2) my = -5.2;
+        posAttr.setY(i, my);
       }
+      posAttr.needsUpdate = true;
 
-      // Sweeping Searchlights
-      searchlights.forEach((pivot) => {
-        const p = pivot.userData.phase;
-        pivot.rotation.z = Math.sin(elapsed * 0.45 * motionScale + p) * 0.35;
-        pivot.rotation.x = Math.cos(elapsed * 0.35 * motionScale + p) * 0.2;
-      });
-
-      // Flickering City Windows
-      windowStrips.forEach((strip) => {
-        strip.material.opacity =
-          strip.userData.baseOpacity + Math.sin(elapsed * 1.8 + strip.userData.seed) * 0.12;
-      });
-
-      // Embers & Rain
-      const eAttr = emberGeo.getAttribute("position");
-      for (let i = 0; i < emberCount; i++) {
-        let ey = eAttr.getY(i) + 0.65 * dt * motionScale;
-        if (ey > 10.5) ey = -1.5;
-        eAttr.setY(i, ey);
-      }
-      eAttr.needsUpdate = true;
-
-      const rAttr = rainGeo.getAttribute("position");
-      for (let i = 0; i < rainCount; i++) {
-        let ry = rAttr.getY(i) - 5.5 * dt * motionScale;
-        if (ry < -1.8) ry = 12.0;
-        rAttr.setY(i, ry);
-      }
-      rAttr.needsUpdate = true;
-
-      goldRim.intensity = 26 + pulseBoost * 20;
+      rimGold.intensity = 18 + pulseBoost * 10;
 
       renderer.render(scene, camera);
     };
@@ -637,9 +407,7 @@ function Landing3DScene({ accentPulse = 0 }) {
     return () => {
       cancelAnimationFrame(frameId);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("deviceorientation", onDeviceOrientation);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);

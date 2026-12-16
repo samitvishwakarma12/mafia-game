@@ -4,7 +4,15 @@ All notable changes to **Mafia: Pass & Play** are documented in this file, recon
 
 ---
 
-## [1.6.0] — 2026-12-16
+## [1.7.0] — 2026-12-16
+
+### Changed
+- **Studio-Lit 3D Card Fan & GLSL Shader Backdrop (`Landing3DScene.jsx`)**: Replaced the cluttered low-poly city primitives with a custom GLSL atmospheric noir shader backdrop, studio three-point lighting, soft bokeh dust motes, and a sculpted 3D floating card fan (`MeshPhysicalMaterial` with clearcoat).
+- **Unified 3D Landing Layout (`Home3D.jsx`, `Home3D.css`)**: Replaced the fragmented 4-act scroll layout with a cohesive hero split, a unified glassmorphic overview & alliance surface, and a grounded launch strip.
+
+---
+
+## [1.6.0] — 2026-12-16 (`cfc814d`)
 
 ### Changed
 - **Redesigned 3D Noir Landing Experience (`Home3D.jsx`, `Landing3DScene.jsx`)**: Replaced the source landing layout in 3D mode with a 4-Act asymmetric flythrough experience featuring a `CatmullRomCurve3` spline camera path, 3 gyroscopic gimbal rings, sweeping volumetric searchlights, dual rain & golden ember particle systems, flickering Art-Deco towers, click shockwaves, and a right-side Act navigation rail. Simple mode continues to render the classic lightweight landing page.
