@@ -1,5 +1,3 @@
-import { triggerHaptic } from "../../utils/haptics";
-
 export default function PrivateResult({ result, onContinue }) {
   if (!result) return null;
 
@@ -42,10 +40,7 @@ export default function PrivateResult({ result, onContinue }) {
 
       <button
         className="game-primary"
-        onClick={() => {
-          triggerHaptic("tap");
-          onContinue();
-        }}
+        onClick={onContinue}
       >
         Hide Result &amp; Continue
       </button>

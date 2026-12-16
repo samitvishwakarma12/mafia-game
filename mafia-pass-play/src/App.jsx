@@ -48,12 +48,19 @@ function App() {
   };
 
   const handleRulesContinue = () => {
-    const assignedPlayers = roleDistributionService.createPlayers(
-      gameSettings.participants ?? gameSettings.playerNames
-    );
+    const entries = gameSettings?.participants ?? gameSettings?.playerNames;
+    if (!Array.isArray(entries) || entries.length < 4) {
+      setScreen("settings");
+      return;
+    }
 
-    setPlayers(assignedPlayers);
-    setScreen("reveal");
+    try {
+      const assignedPlayers = roleDistributionService.createPlayers(entries);
+      setPlayers(assignedPlayers);
+      setScreen("reveal");
+    } catch {
+      setScreen("settings");
+    }
   };
 
   const handleRevealComplete = (revealedPlayers) => {

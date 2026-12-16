@@ -6,6 +6,7 @@ let audioCtx = null;
 let masterGain = null;
 let currentTheme = null;
 let loopTimer = null;
+let hasPlayedOneShot = false;
 let stepIndex = 0;
 let activeNodes = new Set();
 let unlockBound = false;
@@ -51,25 +52,44 @@ function ensureContext() {
   return audioCtx;
 }
 
+function removeUnlockListeners(unlockFn) {
+  if (typeof window === "undefined") return;
+  window.removeEventListener("pointerdown", unlockFn);
+  window.removeEventListener("pointerup", unlockFn);
+  window.removeEventListener("touchend", unlockFn);
+  window.removeEventListener("click", unlockFn);
+  window.removeEventListener("keydown", unlockFn);
+  unlockBound = false;
+}
+
 function bindAutoplayUnlock() {
   if (unlockBound || typeof window === "undefined") return;
   unlockBound = true;
 
-  const unlock = () => {
+  const unlock = async () => {
     const ctx = ensureContext();
     if (!ctx) return;
+
     if (ctx.state === "suspended") {
-      ctx.resume().then(() => {
-        if (getMusicEnabled() && currentTheme && !loopTimer) {
-          startThemeScheduler(currentTheme);
-        }
-      }).catch(() => {});
-    } else if (getMusicEnabled() && currentTheme && !loopTimer) {
-      startThemeScheduler(currentTheme);
+      try {
+        await ctx.resume();
+      } catch {
+        return;
+      }
+    }
+
+    if (ctx.state === "running") {
+      removeUnlockListeners(unlock);
+      if (getMusicEnabled() && currentTheme && !loopTimer && !hasPlayedOneShot) {
+        startThemeScheduler(currentTheme);
+      }
     }
   };
 
   window.addEventListener("pointerdown", unlock, { passive: true });
+  window.addEventListener("pointerup", unlock, { passive: true });
+  window.addEventListener("touchend", unlock, { passive: true });
+  window.addEventListener("click", unlock, { passive: true });
   window.addEventListener("keydown", unlock, { passive: true });
 }
 
@@ -420,10 +440,12 @@ function startThemeScheduler(theme) {
   stepIndex = 0;
 
   if (theme === "win-town") {
+    hasPlayedOneShot = true;
     playTownWinJingle();
     return;
   }
   if (theme === "win-mafia") {
+    hasPlayedOneShot = true;
     playMafiaWinJingle();
     return;
   }
@@ -444,28 +466,37 @@ function startThemeScheduler(theme) {
 }
 
 export function playMusicTheme(theme) {
-  bindAutoplayUnlock();
-  if (currentTheme === theme && loopTimer) return;
+  if (currentTheme === theme && (loopTimer || hasPlayedOneShot)) return;
+  if (currentTheme !== theme) {
+    hasPlayedOneShot = false;
+    clearScheduler();
+  }
   currentTheme = theme;
 
-  if (!getMusicEnabled()) return;
+  if (!getMusicEnabled()) {
+    bindAutoplayUnlock();
+    return;
+  }
 
   const ctx = ensureContext();
   if (!ctx) return;
 
-  if (ctx.state === "suspended") {
-    ctx.resume().then(() => {
-      if (currentTheme === theme && getMusicEnabled()) {
-        startThemeScheduler(theme);
-      }
-    }).catch(() => {});
-  } else {
+  if (ctx.state === "running") {
     startThemeScheduler(theme);
+    return;
   }
+
+  bindAutoplayUnlock();
+  ctx.resume().then(() => {
+    if (ctx.state === "running" && currentTheme === theme && getMusicEnabled() && !loopTimer && !hasPlayedOneShot) {
+      startThemeScheduler(theme);
+    }
+  }).catch(() => {});
 }
 
 export function stopMusic() {
   currentTheme = null;
+  hasPlayedOneShot = false;
   clearScheduler();
 }
 

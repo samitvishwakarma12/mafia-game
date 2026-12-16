@@ -1,21 +1,49 @@
 # ♟ Mafia: Pass & Play
 
-An immersive, pass-and-play local party game built with React, Vite, and an object-oriented domain game engine. Pass a single device among friends with secret screens, custom roles, and interactive day/night cycles.
+An atmospheric, single-device social deduction party game built with **React**, **Vite**, **Three.js**, and a decoupled **Object-Oriented Domain Engine**. Designed for 4 or more players passing one device in secret through nightfall, dawn reports, daytime debate, and secret town ballots.
 
 ---
 
-## 🌟 Game Highlights
+## ✨ Key Features
 
-- **16 Unique Roles**: Full support for Town Civilians, Law Enforcement, and the Mafia Syndicate.
-- **Pass-and-Play Privacy**: Device handoff screens guarantee secrecy for night actions and voting ballots.
-- **Object-Oriented Architecture**: Domain-driven engine using Façade, Registry, Strategy, Command, and Service design patterns.
-- **Dynamic Daytime Voting**: Secret balloting with tie-breaker mechanics (Elder), diplomatic immunity (Politician), and judicial intervention (Judge Perjury).
-- **Customizable Setup**: Flexible automatic player balancing or manual role limit configuration with category filtering.
-- **Rich Vector Illustrations**: Handcrafted SVG vector symbols and personified character portraits for every role.
+### 🌐 Interactive 3D Noir Landing Page
+- **WebGL 3D Civic Square (`Landing3DScene.jsx`)**: Built with Three.js featuring a stylized noir skyline, streetlamps, moonlight embers, a rotating obsidian-and-gold crest, and orbiting 3D role tarot cards with delta-time damped pointer, touch, scroll, and mobile gyroscope parallax.
+- **Website Style Toggle**: Switch between **3D** and **Simple** (lightweight CSS backdrop) in the landing-page Preferences menu.
+
+### 👤 Local Player Profiles & Two-Step Role Assignment
+- **Semi-Permanent Local Profiles (`src/utils/profiles.js`, `src/screens/Profiles.jsx`)**: Players can create profiles saved in `localStorage` with preferred role selections per team up to preset limits:
+  - **Civilian**: up to **3** preferred roles
+  - **Police & Law**: up to **2** preferred roles
+  - **Mafia**: up to **2** preferred roles
+- **Flexible Match Roster (`src/screens/Settings.jsx`)**: Select only the profiles joining the current match (unselected profiles stay saved on the device), or add **Guest Players** without a profile.
+- **Two-Step Distribution (`RoleDistributionService.js`)**:
+  1. Each player is assigned a balanced role type (`civilian`, `police`, or `mafia`).
+  2. Profile-backed players are assigned a role from their preferred picks in that category (falling back to available category roles if taken), while guest players receive a random role in their assigned category.
+
+### 🖥️ Dual-Mode Game HUD (Complex & Simple)
+- **Complex Tactical Noir HUD** (`GameDesktop.css` / `GameMobile.css` cleanly separated for large and small screens):
+  - **Phase Timeline**: Live progress across `Nightfall` → `Dawn Report` → `Discussion` → `Secret Vote` → `Verdict`.
+  - **Town Roster Panel**: Filterable (`All`, `Alive`, `Fallen`) player ledger with direct click-to-target selection during action and voting phases (without leaking hidden roles).
+  - **Public Chronicle & Telemetry**: Logs public round casualties, saves, and vote outcomes alongside turn progress and discussion timer status.
+  - **Streamlined Selection**: 2-column numbered target grids with `1`–`9` keyboard shortcuts (`0` to abstain) and a sticky bottom Action Dock.
+- **Simple HUD**: Clean single-column card layout for minimal distraction.
+
+### 🎵 Procedural Web Audio Music & Tactile Haptics
+- **5 Procedural Music Themes (`src/utils/music.js`)**:
+  - **Party**: Upbeat 116 BPM noir-lounge groove on the landing, setup, rules, and profile screens.
+  - **Night**: Dark, moody D-minor soundscape during role reveals and nightfall.
+  - **Day**: Chirpy, calm C-major marimba & flute theme during dawn reports, discussion, and voting.
+  - **Custom Win Jingles**: One-shot `win-town` and `win-mafia` victory fanfares.
+- **Multi-Modal Haptics & Vibration (`src/utils/haptics.js`)**:
+  - Pairs hardware `navigator.vibrate` (mobile) with Taptic-style sub-bass Web Audio micro-impulses and subtle visual feedback (laptop-friendly).
+  - Secret night actions remain **silent and haptic-free** so nearby players cannot hear or feel cues during handoffs.
+- **Landing-Page-Only Settings (`PreferencesModal.jsx`)**: Centralizes **Music**, **Haptics**, **Vibration**, **Website Style (`3D` / `Simple`)**, and **Game HUD Style (`Complex` / `Simple`)** in one modal accessible exclusively from the landing page.
 
 ---
 
 ## 🎭 The 16 Roles
+
+All 16 roles are inspectable as interactive **3D tilt-and-flip dossier cards** on the **16 Roles** page (`src/screens/Roles.jsx`), each paired with custom Noir Art-Deco SVG portraits and symbols (`src/assets/role-icons/`).
 
 ### 🏛️ Civilian Roles (Town Alliance)
 | Role | Ability & Mechanics |
@@ -47,21 +75,29 @@ An immersive, pass-and-play local party game built with React, Vite, and an obje
 
 ---
 
-## 🏗️ Code Architecture
+## 🏗️ Project Structure & Architecture
 
-The application is structured into a clean decoupled architecture:
-
-- **Domain Engine (`src/game/`)**:
-  - `models/`: `Player` entity, `Role` polymorphic hierarchy, `NightAction` and `Vote` command value objects.
-  - `registry/`: `RoleRegistry` singleton managing role descriptors and categorization.
-  - `services/`: `NightResolutionService`, `VoteResolutionService`, `RoleDistributionService`, `VictoryService`.
-  - `engine/`: `GameEngine` façade coordinating domain resolution.
-- **Presentation Layer (`src/components/`)**:
-  - `gameplay/`: Reusable gameplay phase widgets (`NightAction`, `Voting`, `NightSummary`, `VoteSummary`, etc.).
-  - `hooks/`: `useGameController` React state orchestrator.
-  - `screens/`: Top-level flow screens (`Home`, `Settings`, `Rules`, `RoleReveal`, `Game`).
-- **Assets (`src/assets/`)**:
-  - Personified portraits and vector symbol icons for all 16 roles.
+```text
+mafia-pass-play/
+├── public/
+│   └── favicon.svg                 # Gold-and-crimson noir fedora crest
+├── src/
+│   ├── assets/                     # 32 Noir SVG role icons, logo, Civic Square day/night art
+│   ├── components/
+│   │   ├── common/                 # ErrorBoundary, ErrorMessage, GameHeader
+│   │   ├── gameplay/               # NightAction, Voting, Discussion, GameHudPanels, etc.
+│   │   └── home/                   # Landing3DScene (Three.js), TiltRoleCard, PreferencesModal
+│   ├── game/
+│   │   ├── engine/                 # GameEngine façade
+│   │   ├── models/                 # Player, Role hierarchy, NightAction, Vote
+│   │   ├── registry/               # RoleRegistry singleton
+│   │   └── services/               # RoleDistribution, NightResolution, VoteResolution, Victory
+│   ├── hooks/                      # useGameController, useHaptics, useMusic, usePreferences, useProfiles
+│   ├── screens/                    # Home, Profiles, Roles, Settings, Rules, RoleReveal, Game (+ Desktop/Mobile CSS)
+│   └── utils/                      # haptics.js, music.js, preferences.js, profiles.js
+├── ARCHITECTURE.md                 # Deep OOP & pipeline diagrams
+└── package.json
+```
 
 For deep architectural specifications, sequence diagrams, and design patterns, see [ARCHITECTURE.md](file:///d:/self-programming/mafia-game/mafia-pass-play/ARCHITECTURE.md).
 
@@ -70,12 +106,12 @@ For deep architectural specifications, sequence diagrams, and design patterns, s
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v18+)
-- npm
+- **Node.js** v18+
+- **npm**
 
-### Installation & Execution
+### Commands
 ```bash
-# Navigate to the project directory
+# Navigate to the app directory
 cd mafia-pass-play
 
 # Install dependencies
@@ -84,6 +120,15 @@ npm install
 # Start local development server
 npm run dev
 
+# Run linter (oxlint)
+npm run lint
+
 # Build for production
 npm run build
 ```
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](../LICENSE) file for details.

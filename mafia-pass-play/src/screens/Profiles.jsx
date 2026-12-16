@@ -102,16 +102,21 @@ function Profiles({ onBack, onStartGame }) {
       return;
     }
 
-    const saved = upsertProfile({
-      id: editingId,
-      name: clean,
-      preferredRoles
-    });
+    try {
+      const saved = upsertProfile({
+        id: editingId,
+        name: clean,
+        preferredRoles
+      });
 
-    triggerHaptic("confirm");
-    setEditingId(saved.id);
-    setSavedBanner(`Saved profile "${saved.name}" to this device.`);
-    setError("");
+      triggerHaptic("confirm");
+      setEditingId(saved.id);
+      setSavedBanner(`Saved profile "${saved.name}" to this device.`);
+      setError("");
+    } catch (err) {
+      triggerHaptic("error");
+      setError(err?.message || "Unable to save profile.");
+    }
   };
 
   const handleDelete = (id) => {

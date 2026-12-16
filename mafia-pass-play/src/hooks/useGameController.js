@@ -119,7 +119,6 @@ export function useGameController(initialPlayers) {
 
   // Reveal the current player's secret night screen
   const revealAction = () => {
-    triggerHaptic("reveal");
     setSelectedTarget("");
     setActionAbstained(false);
     setPsychicSubType("revive");
@@ -204,7 +203,6 @@ export function useGameController(initialPlayers) {
 
     // If player is hacked, show notification and proceed
     if (currentActionPlayer.hacked) {
-      triggerHaptic("warning");
       setPrivateResults([
         {
           playerId: currentActionPlayer.id,
@@ -227,7 +225,6 @@ export function useGameController(initialPlayers) {
       !selectedTarget &&
       (!canAbstain || !actionAbstained)
     ) {
-      triggerHaptic("error");
       setError("⚠️ Select a target or choose to abstain / skip tonight.");
       return;
     }
@@ -236,12 +233,9 @@ export function useGameController(initialPlayers) {
       selectedTarget &&
       !eligibleTargets.some(target => target.id === selectedTarget)
     ) {
-      triggerHaptic("error");
       setError("🚫 That player is not an eligible target.");
       return;
     }
-
-    triggerHaptic("confirm");
 
     const action = {
       playerId: currentActionPlayer.id,

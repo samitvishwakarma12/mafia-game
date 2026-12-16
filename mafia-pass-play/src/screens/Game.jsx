@@ -24,7 +24,8 @@ import VoteSummary from "../components/gameplay/VoteSummary";
 import GameOver from "../components/gameplay/GameOver";
 
 function Game({ settings: _settings, initialPlayers, onBack }) {
-  const game = useGameController(initialPlayers);
+  const safeInitialPlayers = Array.isArray(initialPlayers) ? initialPlayers : [];
+  const game = useGameController(safeInitialPlayers);
   const { hudStyle } = usePreferences();
   const [mobileHudTab, setMobileHudTab] = useState("stage");
 
@@ -47,7 +48,12 @@ function Game({ settings: _settings, initialPlayers, onBack }) {
     }
   }, [game.phase, game.winner, isDaytimePhase]);
 
-  const canQuickSelect = game.phase === "action" || game.phase === "vote";
+  const canQuickSelect =
+    game.phase === "action"
+      ? "action"
+      : game.phase === "vote"
+      ? "vote"
+      : false;
 
   const eligibleIds = useMemo(() => {
     if (game.phase === "action") {

@@ -99,7 +99,9 @@ export function RosterPanel({
                 disabled={!isEligible}
                 onClick={() => {
                   if (!isEligible) return;
-                  triggerHaptic("select");
+                  if (canQuickSelect === "vote") {
+                    triggerHaptic("select");
+                  }
                   onQuickSelect(p.id);
                 }}
                 className={`hud-roster-item ${p.alive ? "is-alive" : "is-dead"} ${

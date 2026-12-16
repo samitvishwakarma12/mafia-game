@@ -143,6 +143,8 @@ function Landing3DScene({ accentPulse = 0 }) {
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
+    const onContextLost = (e) => e.preventDefault();
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -581,6 +583,7 @@ function Landing3DScene({ accentPulse = 0 }) {
       window.removeEventListener("deviceorientation", onDeviceOrientation);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       disposables.forEach((item) => item.dispose?.());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

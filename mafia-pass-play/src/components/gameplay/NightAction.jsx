@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import ErrorMessage from "../common/ErrorMessage";
 import { ROLE_ASSETS } from "../../game/roleAssets";
 import { roleRegistry } from "../../game/registry/RoleRegistry";
-import { triggerHaptic } from "../../utils/haptics";
 
 export default function NightAction({
   player,
@@ -47,11 +46,9 @@ export default function NightAction({
       if (!player.hacked && role.action) {
         const num = Number(e.key);
         if (num >= 1 && num <= 9 && eligibleTargets[num - 1]) {
-          triggerHaptic("select");
           setSelectedTarget(eligibleTargets[num - 1].id);
           setActionAbstained(false);
         } else if (e.key === "0" && canAbstain) {
-          triggerHaptic("tap");
           setSelectedTarget("");
           setActionAbstained(true);
         }
@@ -64,7 +61,6 @@ export default function NightAction({
   if (!player || !role) return null;
 
   const selectAbstain = () => {
-    triggerHaptic("tap");
     setSelectedTarget("");
     setActionAbstained(true);
   };
@@ -198,7 +194,6 @@ export default function NightAction({
                 type="button"
                 className={psychicSubType === "revive" ? "mode-btn active" : "mode-btn"}
                 onClick={() => {
-                  triggerHaptic("select");
                   setPsychicSubType("revive");
                 }}
               >
@@ -208,7 +203,6 @@ export default function NightAction({
                 type="button"
                 className={psychicSubType === "burn" ? "mode-btn active" : "mode-btn"}
                 onClick={() => {
-                  triggerHaptic("select");
                   setPsychicSubType("burn");
                 }}
               >
@@ -234,7 +228,6 @@ export default function NightAction({
                       : "target-option"
                   }
                   onClick={() => {
-                    triggerHaptic("select");
                     setSelectedTarget(target.id);
                     setActionAbstained(false);
                   }}
@@ -263,7 +256,6 @@ export default function NightAction({
                         : "target-option"
                     }
                     onClick={() => {
-                      triggerHaptic("select");
                       setNecroSubTargetId(target.id);
                     }}
                   >
