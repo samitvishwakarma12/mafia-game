@@ -4,7 +4,14 @@ All notable changes to **Mafia: Pass & Play** are documented in this file, recon
 
 ---
 
-## [1.9.0] — 2026-12-16
+## [1.9.1] — 2026-12-16
+
+### Changed
+- **4K Upscaled Background, Startup Preload & Un-Zoomed Fit (`Alley_3D_Noir_4K.jpg`, `App.jsx`, `Home3D.jsx`, `Landing3DScene.jsx`)**: Generated a 4K (`3840×2160`) WebGL texture from the upscaled `Alley_3D_Noir` master, preloaded it eagerly at app startup alongside `Home3D`, and removed camera/cover zoom-in so the full alley artwork fits cleanly edge-to-edge.
+
+---
+
+## [1.9.0] — 2026-12-16 (`7e6949a`)
 
 ### Changed
 - **High-Resolution Graphical 3D Alley (`Alley_3D_Noir.jpg`, `Landing3DScene.jsx`)**: Replaced low-poly procedural alley geometry with a bespoke 16:9 high-resolution painted noir illustration rendered on a 3D depth-curved tunnel mesh with custom GLSL shaders for wet cobblestone puddle shimmer, flickering red lantern aura, and multi-plane 3D rain & mist parallax.

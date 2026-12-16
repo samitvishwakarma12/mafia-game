@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import alleyArtUrl from "../../assets/background/Alley_3D_Noir.jpg";
+import alleyArtUrl from "../../assets/background/Alley_3D_Noir_4K.jpg";
 
 function createMistTexture() {
   const canvas = document.createElement("canvas");
@@ -96,16 +96,11 @@ function Landing3DScene({ accentPulse = 0 }) {
             vUv = uv;
             vec3 pos = position;
 
-            // Recess the center vanishing point (distant town) deeper in Z
-            // while bringing left/right walls & foreground floor closer for true 3D tunnel parallax
+            // Subtle depth curve so the vanishing point recesses gently without zooming/cropping edges
             vec2 centered = uv - vec2(0.5, 0.54);
             float radial = length(centered);
-            float tunnelDepth = exp(-radial * radial * 5.5) * 2.6;
+            float tunnelDepth = exp(-radial * radial * 5.5) * 1.1;
             pos.z -= tunnelDepth;
-
-            // Subtle ground forward slope in the lower foreground
-            float fg = smoothstep(0.45, 0.0, uv.y);
-            pos.z += fg * 0.75;
 
             gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
           }
@@ -212,7 +207,7 @@ function Landing3DScene({ accentPulse = 0 }) {
 
       const planeW = 16;
       const planeH = 9;
-      const scale = Math.max(visibleWidth / planeW, visibleHeight / planeH) * 1.09;
+      const scale = Math.max(visibleWidth / planeW, visibleHeight / planeH) * 1.015;
       alleyMesh.scale.set(scale, scale, 1);
     };
 
@@ -273,11 +268,11 @@ function Landing3DScene({ accentPulse = 0 }) {
       alleyMat.uniforms.uScroll.value = smoothScroll;
       alleyMat.uniforms.uPulse.value = pulseBoost;
 
-      // Subtle 3D camera parallax + gentle scroll creep down the alley
-      camera.position.x = currentPointer.x * 0.28;
-      camera.position.y = currentPointer.y * 0.18;
-      camera.position.z = 10.0 - smoothScroll * 0.75;
-      camera.lookAt(currentPointer.x * 0.12, currentPointer.y * 0.08, 0);
+      // Gentle 3D camera parallax without zooming in
+      camera.position.x = currentPointer.x * 0.14;
+      camera.position.y = currentPointer.y * 0.09;
+      camera.position.z = 10.0;
+      camera.lookAt(currentPointer.x * 0.06, currentPointer.y * 0.04, 0);
 
       // Drift mist & rain in 3D foreground space
       const mAttr = mistGeo.getAttribute("position");

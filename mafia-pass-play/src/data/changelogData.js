@@ -1,10 +1,24 @@
 export const CHANGELOG_ENTRIES = [
   {
+    version: "1.9.1",
+    date: "2026-12-16",
+    title: "4K Upscaled Background, Eager Preload & Clean Fit",
+    category: "fixes",
+    commits: ["HEAD"],
+    summary:
+      "Switched the 3D background to a 4K texture derived from the upscaled master, preloaded it at app startup, and removed camera zoom-in.",
+    changes: [
+      "Derived 4K (3840×2160) Alley_3D_Noir_4K.jpg from the 21K upscaled master for full WebGL GPU compatibility and fast loading.",
+      "Preloaded the 4K background in App.jsx and eagerly loaded Landing3DScene in Home3D.jsx so it appears immediately with the site.",
+      "Set exact cover framing (1.015x) and fixed camera Z (10.0) so the artwork fits cleanly without zooming in."
+    ]
+  },
+  {
     version: "1.9.0",
     date: "2026-12-16",
     title: "High-Resolution Graphical 3D Noir Alley",
     category: "features",
-    commits: ["HEAD"],
+    commits: ["7e6949a"],
     summary:
       "Upgraded the 3D background to a high-resolution graphical noir alley illustration paired with a 3D depth-curved tunnel shader, wet cobblestone shimmer, and foreground 3D rain & mist.",
     changes: [

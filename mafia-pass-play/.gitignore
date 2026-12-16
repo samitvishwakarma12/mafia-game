@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Oversized raw master assets (>100MB GitHub limit)
+src/assets/background/*_upscayl_*.png
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

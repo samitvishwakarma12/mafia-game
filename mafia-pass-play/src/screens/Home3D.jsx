@@ -1,8 +1,7 @@
-import { Suspense, lazy, useState } from "react";
+import { useState } from "react";
 import "./Home3D.css";
+import Landing3DScene from "../components/home/Landing3DScene";
 import { triggerHaptic } from "../utils/haptics";
-
-const Landing3DScene = lazy(() => import("../components/home/Landing3DScene"));
 
 function Home3D({
   onStart,
@@ -16,9 +15,7 @@ function Home3D({
 
   return (
     <main className="home3d">
-      <Suspense fallback={null}>
-        <Landing3DScene accentPulse={scenePulse} />
-      </Suspense>
+      <Landing3DScene accentPulse={scenePulse} />
       <div className="home3d-vignette" aria-hidden="true" />
 
       <nav className="home3d-navbar">

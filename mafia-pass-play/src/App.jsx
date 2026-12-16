@@ -13,6 +13,7 @@ import { roleDistributionService } from "./game/services/RoleDistributionService
 import { playMusicTheme } from "./utils/music";
 import nightBg from "./assets/background/Civic Square_Night.png";
 import dayBg from "./assets/background/Civic Square_ Day.png";
+import alley4kBg from "./assets/background/Alley_3D_Noir_4K.jpg";
 
 import "./App.css";
 
@@ -31,7 +32,7 @@ function App() {
   }, [screen]);
 
   useEffect(() => {
-    [nightBg, dayBg].forEach((src) => {
+    [nightBg, dayBg, alley4kBg].forEach((src) => {
       const img = new Image();
       img.src = src;
       img.decode?.().catch(() => {});
